@@ -1,0 +1,1216 @@
+/* ─── Lost Summer Theme Scope ───────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
+
+.lost-summer-theme {
+    background: radial-gradient(ellipse at 50% 0%, #1a1e24 0%, #0d0f12 75%);
+    min-height: 100vh;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    color: #f1f5f9;
+    overflow-x: clip;
+    transition: background 0.4s ease;
+}
+
+/* ─── Ton Seçici ─────────────────────────────────────────────────────── */
+/* Tonsuz (nötr yeşil) */
+.lost-summer-theme.tone-none {
+    background: radial-gradient(ellipse at 50% 0%, rgba(16,185,129,0.14) 0%, #0d0f12 75%);
+}
+.lost-summer-theme.tone-none .ls-brand-name { color: #10b981; }
+.lost-summer-theme.tone-none .ls-price { color: #10b981; }
+.lost-summer-theme.tone-none .ls-total-amount { color: #10b981; }
+.lost-summer-theme.tone-none .ls-chip-active {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 4px 16px rgba(16,185,129,0.35);
+}
+.lost-summer-theme.tone-none .ls-qty-btn.add { background: #10b981; color: #ffffff; }
+.lost-summer-theme.tone-none .ls-add-btn { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; box-shadow: 0 2px 10px rgba(16,185,129,0.3); }
+.lost-summer-theme.tone-none .ls-fab {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 8px 30px rgba(5,150,105,0.45);
+}
+.lost-summer-theme.tone-none .ls-fab-label { color: #ffffff; }
+.lost-summer-theme.tone-none .ls-btn-primary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(5,150,105,0.4);
+}
+.lost-summer-theme.tone-none .ls-nav-btn.active { color: #10b981; }
+.lost-summer-theme.tone-none .ls-modal-title .material-symbols-outlined { color: #10b981; }
+.lost-summer-theme.tone-none .ls-cart-item-price { color: #10b981; }
+.lost-summer-theme.tone-none .ls-product-card:hover .ls-product-name { color: #34d399; }
+.lost-summer-theme.tone-none .ls-product-card:hover { border-color: rgba(16,185,129,0.3); }
+.lost-summer-theme.tone-none .ls-search:focus-within { border-color: rgba(16,185,129,0.4); }
+.lost-summer-theme.tone-none .ls-bill-item-qty { background: rgba(16,185,129,0.2); color: #34d399; }
+.lost-summer-theme.tone-none .ls-spinner { border-color: rgba(16,185,129,0.2); border-top-color: #34d399; }
+
+/* Soğuk ton (mavi) */
+.lost-summer-theme.tone-cold {
+    background: radial-gradient(ellipse at 50% 0%, #152238 0%, #0d0f12 75%);
+}
+
+/* Sıcak ton (amber/turuncu) */
+.lost-summer-theme.tone-warm {
+    background: radial-gradient(ellipse at 50% 0%, #201c18 0%, #0d0f12 75%);
+}
+.lost-summer-theme.tone-warm .ls-brand-name { color: #f59e0b; }
+.lost-summer-theme.tone-warm .ls-price { color: #fbbf24; }
+.lost-summer-theme.tone-warm .ls-total-amount { color: #fbbf24; }
+.lost-summer-theme.tone-warm .ls-chip-active {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+}
+.lost-summer-theme.tone-warm .ls-qty-btn { color: #fbbf24; }
+.lost-summer-theme.tone-warm .ls-qty-btn.add { background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff; }
+.lost-summer-theme.tone-warm .ls-qty-btn.add:hover { background: #fbbf24; }
+.lost-summer-theme.tone-warm .ls-add-btn {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+}
+.lost-summer-theme.tone-warm .ls-add-btn:hover { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); }
+.lost-summer-theme.tone-warm .ls-fab {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    box-shadow: 0 8px 32px rgba(245, 158, 11, 0.45), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.lost-summer-theme.tone-warm .ls-fab-label { color: #ffffff; }
+.lost-summer-theme.tone-warm .ls-btn-primary {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 20px rgba(245, 158, 11, 0.35);
+}
+.lost-summer-theme.tone-warm .ls-nav-btn.active { color: #fbbf24; }
+.lost-summer-theme.tone-warm .ls-modal-title .material-symbols-outlined { color: #fbbf24; }
+.lost-summer-theme.tone-warm .ls-cart-item-price { color: #fbbf24; }
+.lost-summer-theme.tone-warm .ls-product-card:hover .ls-product-name { color: #fbbf24; }
+.lost-summer-theme.tone-warm .ls-product-card:hover { border-color: rgba(245,158,11,0.3); }
+.lost-summer-theme.tone-warm .ls-search:focus-within { border-color: rgba(245,158,11,0.4); }
+.lost-summer-theme.tone-warm .ls-bill-item-qty { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.lost-summer-theme.tone-warm .ls-spinner { border-color: rgba(245,158,11,0.2); border-top-color: #fbbf24; }
+.lost-summer-theme.tone-warm .active-chip {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+}
+
+/* ─── Ton Seçici Butonlar ────────────────────────────────────────────── */
+.ls-tone-selector {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.ls-tone-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: #bdc8d1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    white-space: nowrap;
+    line-height: 1;
+}
+.ls-tone-btn:hover { background: rgba(255, 255, 255, 0.1); color: #e0e3e5; }
+.ls-tone-btn .tone-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+/* aktif buton stilleri */
+.ls-tone-btn.active-none {
+    border-color: rgba(200,210,220,0.4);
+    background: rgba(200,210,220,0.12);
+    color: #e0e3e5;
+}
+.ls-tone-btn.active-cold {
+    border-color: rgba(142,213,255,0.5);
+    background: rgba(142,213,255,0.12);
+    color: #8ed5ff;
+}
+.ls-tone-btn.active-warm {
+    border-color: rgba(245,158,11,0.5);
+    background: rgba(245,158,11,0.12);
+    color: #f59e0b;
+}
+
+/* ─── Glass Components ───────────────────────────────────────────────── */
+.lost-summer-theme .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.lost-summer-theme .glass-card:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.15);
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+/* ─── Category Chips ─────────────────────────────────────────────────── */
+.lost-summer-theme .active-chip {
+    background: linear-gradient(135deg, #8ed5ff 0%, #bdc2ff 100%);
+    color: #004965;
+    font-weight: 700;
+    box-shadow: 0 4px 20px rgba(142, 213, 255, 0.35);
+}
+
+/* ─── Scrollbar Hide ─────────────────────────────────────────────────── */
+.lost-summer-theme .no-scrollbar::-webkit-scrollbar { display: none; }
+.lost-summer-theme .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ─── Safe Area ──────────────────────────────────────────────────────── */
+.lost-summer-theme .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.lost-summer-theme .pt-safe { padding-top: env(safe-area-inset-top); }
+
+/* ─── Header ─────────────────────────────────────────────────────────── */
+.lost-summer-theme .ls-header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 50;
+    background: rgba(16, 20, 21, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px;
+    height: 64px;
+}
+.lost-summer-theme .ls-brand-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #8ed5ff;
+    letter-spacing: -0.01em;
+    line-height: 24px;
+}
+
+/* ─── Category Bar ───────────────────────────────────────────────────── */
+.lost-summer-theme .ls-category-bar {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    position: sticky;
+    top: 64px;
+    z-index: 40;
+    background: rgba(13, 15, 18, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding-top: 10px;
+    padding-bottom: 10px;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.lost-summer-theme .ls-category-bar::-webkit-scrollbar { display: none; }
+
+.lost-summer-theme .ls-chip {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    border-radius: 9999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    font-family: inherit;
+}
+.lost-summer-theme .ls-chip-inactive {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #94a3b8;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+.lost-summer-theme .ls-chip-inactive:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f1f5f9;
+}
+.lost-summer-theme .ls-chip-active {
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* ─── Search Bar ─────────────────────────────────────────────────────── */
+.lost-summer-theme .ls-search {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    margin-top: 6px;
+    gap: 12px;
+    transition: all 0.2s ease;
+}
+.lost-summer-theme .ls-search:focus-within {
+    border-color: rgba(245, 158, 11, 0.4);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+}
+.lost-summer-theme .ls-search input {
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    color: #f8fafc;
+    font-size: 14px;
+    font-family: inherit;
+}
+.lost-summer-theme .ls-search input::placeholder { color: #64748b; }
+.lost-summer-theme .ls-search .material-symbols-outlined {
+    color: #64748b;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* ─── Product Cards ──────────────────────────────────────────────────── */
+.lost-summer-theme .ls-product-card {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 12px 14px;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    position: relative;
+    user-select: none;
+}
+.lost-summer-theme .ls-product-card:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.075);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+}
+.lost-summer-theme .ls-product-img-wrap {
+    width: 96px;
+    height: 96px;
+    min-width: 96px;
+    max-width: 96px;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.lost-summer-theme .ls-product-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.lost-summer-theme .ls-product-card:hover .ls-product-img-wrap img {
+    transform: scale(1.06);
+}
+.lost-summer-theme .ls-product-placeholder {
+    width: 96px;
+    height: 96px;
+    min-width: 96px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+}
+.lost-summer-theme .ls-product-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    min-height: 96px;
+}
+.lost-summer-theme .ls-product-info {
+    display: flex;
+    flex-direction: column;
+}
+.lost-summer-theme .ls-product-name {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: #f8fafc;
+    line-height: 20px;
+    margin: 0 0 3px 0;
+    transition: color 0.2s ease;
+}
+.lost-summer-theme .ls-product-card:hover .ls-product-name { color: #8ed5ff; }
+.lost-summer-theme .ls-product-desc {
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 16px;
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0 0 4px 0;
+}
+.lost-summer-theme .ls-product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 4px;
+}
+.lost-summer-theme .ls-price {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #8ed5ff;
+    line-height: 22px;
+    letter-spacing: -0.2px;
+}
+
+/* ─── Quantity Controls ──────────────────────────────────────────────── */
+.lost-summer-theme .ls-qty-controls {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+    padding: 3px 5px;
+    gap: 3px;
+}
+.lost-summer-theme .ls-qty-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #8ed5ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+    outline: none;
+    font-family: 'Material Symbols Outlined';
+    font-size: 18px;
+}
+.lost-summer-theme .ls-qty-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.lost-summer-theme .ls-qty-btn:active { transform: scale(0.88); }
+.lost-summer-theme .ls-qty-btn.add {
+    background: #38bdf8;
+    color: #004965;
+}
+.lost-summer-theme .ls-qty-btn.add:hover { background: #4fc8ff; }
+.lost-summer-theme .ls-qty-count {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+    min-width: 20px;
+    text-align: center;
+}
+.lost-summer-theme .ls-add-btn {
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background: #38bdf8;
+    color: #004965;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    outline: none;
+    line-height: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 3px 10px rgba(56, 189, 248, 0.3);
+    font-family: inherit;
+}
+.lost-summer-theme .ls-add-btn .ls-add-icon {
+    font-size: 16px;
+    line-height: 1;
+}
+.lost-summer-theme .ls-add-btn:hover {
+    background: #4fc8ff;
+    transform: scale(1.03);
+}
+.lost-summer-theme .ls-add-btn:active { transform: scale(0.95); }
+
+/* ─── Bottom Navigation ──────────────────────────────────────────────── */
+.lost-summer-theme .ls-bottom-nav {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    display: flex !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    padding: 8px 12px !important;
+    padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    background: rgba(18, 20, 24, 0.95) !important;
+    backdrop-filter: blur(24px) !important;
+    -webkit-backdrop-filter: blur(24px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.6) !important;
+    z-index: 9999 !important;
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
+    will-change: transform;
+}
+.lost-summer-theme .ls-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 14px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+    min-width: 60px;
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+}
+.lost-summer-theme .ls-nav-btn:hover { background: rgba(255, 255, 255, 0.05); color: #f1f5f9; }
+.lost-summer-theme .ls-nav-btn.active { color: #8ed5ff; font-weight: 700; }
+.lost-summer-theme.tone-warm .ls-nav-btn.active { color: #fbbf24; font-weight: 700; }
+.lost-summer-theme.tone-none .ls-nav-btn.active { color: #34d399; font-weight: 700; }
+.lost-summer-theme .ls-nav-btn .material-symbols-outlined { font-size: 24px; line-height: 1; }
+.lost-summer-theme .ls-nav-label {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+}
+
+/* ─── FAB (View Cart) ────────────────────────────────────────────────── */
+.lost-summer-theme .ls-fab {
+    position: fixed;
+    right: 16px;
+    z-index: 40;
+    background: linear-gradient(135deg, #8ed5ff 0%, #bdc2ff 100%);
+    color: #00354a;
+    font-weight: 700;
+    padding: 14px 22px;
+    border-radius: 9999px;
+    box-shadow: 0 8px 32px rgba(142, 213, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+}
+.lost-summer-theme .ls-fab:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 40px rgba(142, 213, 255, 0.45), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.lost-summer-theme .ls-fab:active { transform: scale(0.97); }
+.lost-summer-theme .ls-fab-with-nav { bottom: 88px; }
+.lost-summer-theme .ls-fab-no-nav  { bottom: 24px; }
+.lost-summer-theme .ls-fab .material-symbols-outlined { font-size: 20px; }
+.lost-summer-theme .ls-fab-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #ffb4ab;
+    color: #690005;
+    font-size: 10px;
+    font-weight: 900;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+}
+.lost-summer-theme .ls-fab-label {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+    color: #004965;
+}
+
+/* ─── Modals (Cart / Bill) ───────────────────────────────────────────── */
+.lost-summer-theme .ls-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+@media (min-width: 640px) {
+    .lost-summer-theme .ls-modal-backdrop { align-items: center; }
+    .lost-summer-theme .ls-modal-sheet { max-width: 480px; border-radius: 20px !important; }
+}
+.lost-summer-theme .ls-modal-sheet {
+    background: #1d2022;
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+    box-shadow: 0 -16px 64px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    max-height: 87vh;
+    animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+}
+.lost-summer-theme .ls-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.lost-summer-theme .ls-modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #e0e3e5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.lost-summer-theme .ls-modal-title .material-symbols-outlined { color: #8ed5ff; }
+.lost-summer-theme .ls-modal-close {
+    background: rgba(255, 255, 255, 0.06);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #bdc8d1;
+    transition: background 0.2s ease;
+    outline: none;
+}
+.lost-summer-theme .ls-modal-close:hover { background: rgba(255, 255, 255, 0.12); color: #e0e3e5; }
+.lost-summer-theme .ls-modal-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.1) transparent;
+}
+
+/* ─── Cart Items ─────────────────────────────────────────────────────── */
+.lost-summer-theme .ls-cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(39, 42, 44, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+}
+.lost-summer-theme .ls-cart-item-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #e0e3e5;
+    margin-bottom: 2px;
+    display: -webkit-box;
+    line-clamp: 1;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.lost-summer-theme .ls-cart-item-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: #8ed5ff;
+}
+
+/* ─── Cart/Bill Footer ───────────────────────────────────────────────── */
+.lost-summer-theme .ls-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    margin-top: 8px;
+}
+.lost-summer-theme .ls-total-label {
+    font-size: 12px;
+    color: #bdc8d1;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+}
+.lost-summer-theme .ls-total-amount {
+    font-size: 22px;
+    font-weight: 800;
+    color: #8ed5ff;
+}
+.lost-summer-theme .ls-total-amount.danger { color: #ffb4ab; }
+.lost-summer-theme .ls-action-row { display: flex; gap: 10px; }
+.lost-summer-theme .ls-btn-secondary {
+    flex: 1;
+    padding: 13px 0;
+    border-radius: 12px;
+    background: rgba(50, 53, 55, 0.8);
+    color: #e0e3e5;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    cursor: pointer;
+    transition: background 0.2s ease;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+}
+.lost-summer-theme .ls-btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+.lost-summer-theme .ls-btn-primary {
+    flex: 2;
+    padding: 13px 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #8ed5ff 0%, #bdc2ff 100%);
+    color: #00354a;
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(142, 213, 255, 0.3);
+    transition: opacity 0.2s ease, transform 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+}
+.lost-summer-theme .ls-btn-primary:hover { opacity: 0.92; }
+.lost-summer-theme .ls-btn-primary:active { transform: scale(0.98); }
+.lost-summer-theme .ls-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.lost-summer-theme .ls-btn-full {
+    width: 100%;
+    padding: 13px 0;
+    border-radius: 12px;
+    background: rgba(50, 53, 55, 0.8);
+    color: #e0e3e5;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    cursor: pointer;
+    transition: background 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    outline: none;
+    margin-bottom: 10px;
+    font-family: 'Inter', sans-serif;
+}
+.lost-summer-theme .ls-btn-full:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* ─── Toast ──────────────────────────────────────────────────────────── */
+.lost-summer-theme .ls-toast {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    padding: 10px 20px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    white-space: nowrap;
+    animation: toastIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-family: 'Inter', sans-serif;
+}
+@keyframes toastIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(0.92); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+.lost-summer-theme .ls-toast.success { background: #38bdf8; color: #004965; }
+.lost-summer-theme .ls-toast.error   { background: #ffb4ab; color: #690005; }
+
+/* ─── Loading Spinner ────────────────────────────────────────────────── */
+.lost-summer-theme .ls-spinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid rgba(142, 213, 255, 0.2);
+    border-top-color: #8ed5ff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Bill Item ──────────────────────────────────────────────────────── */
+.lost-summer-theme .ls-bill-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(39, 42, 44, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+}
+.lost-summer-theme .ls-bill-item-qty {
+    display: inline-block;
+    background: rgba(142, 213, 255, 0.15);
+    color: #8ed5ff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    margin-left: 8px;
+}
+
+/* ─── Empty State ────────────────────────────────────────────────────── */
+.lost-summer-theme .ls-empty {
+    text-align: center;
+    padding: 48px 16px;
+    color: #87929a;
+}
+.lost-summer-theme .ls-empty .material-symbols-outlined {
+    font-size: 48px;
+    opacity: 0.4;
+    display: block;
+    margin-bottom: 10px;
+}
+
+/* ─── Waiter Status ──────────────────────────────────────────────────── */
+.lost-summer-theme .ls-nav-btn.waiter-called { color: #8ed5ff; }
+.lost-summer-theme .ls-nav-btn.waiter-called .material-symbols-outlined {
+    animation: bellRing 0.6s ease infinite alternate;
+}
+@keyframes bellRing {
+    from { transform: rotate(-12deg); }
+    to   { transform: rotate(12deg); }
+}
+
+/* ─── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 400px) {
+    .lost-summer-theme .ls-product-img-wrap,
+    .lost-summer-theme .ls-product-placeholder { width: 80px; height: 80px; }
+    .lost-summer-theme .ls-product-name { font-size: 15px; }
+    .lost-summer-theme .ls-price { font-size: 16px; }
+}
+
+/* ─── İçindekiler Mini Tag'ları (Ürün Kartı) ─────────────────────────── */
+.lost-summer-theme .ls-ingredients-mini {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+.lost-summer-theme .ls-ingredient-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #a0aab2;
+    letter-spacing: 0.01em;
+    line-height: 16px;
+}
+.lost-summer-theme .ls-ingredient-more {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    background: rgba(142, 213, 255, 0.1);
+    color: #8ed5ff;
+    line-height: 16px;
+}
+/* Warm tone overrides */
+.lost-summer-theme.tone-warm .ls-ingredient-more {
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+}
+.lost-summer-theme.tone-none .ls-ingredient-more {
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+}
+
+/* ─── Ürün Detay Pop-Up (Product Detail Card) ────────────────────────── */
+.lost-summer-theme .ls-detail-sheet {
+    position: relative;
+    padding: 0 !important;
+    overflow: hidden;
+}
+.lost-summer-theme .ls-detail-hero {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+.lost-summer-theme .ls-detail-hero img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+.lost-summer-theme .ls-detail-hero-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: linear-gradient(transparent, #1d2022);
+    pointer-events: none;
+}
+.lost-summer-theme .ls-detail-hero-placeholder {
+    width: 100%;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.03);
+    color: #4a5158;
+    flex-shrink: 0;
+}
+.lost-summer-theme .ls-detail-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e0e3e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    outline: none;
+}
+.lost-summer-theme .ls-detail-close:hover {
+    background: rgba(0, 0, 0, 0.7);
+}
+.lost-summer-theme .ls-detail-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+}
+.lost-summer-theme .ls-detail-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #e0e3e5;
+    margin: 0;
+    line-height: 28px;
+}
+.lost-summer-theme .ls-detail-price {
+    font-size: 24px;
+    font-weight: 800;
+    color: #8ed5ff;
+    line-height: 28px;
+}
+.lost-summer-theme.tone-warm .ls-detail-price { color: #f59e0b; }
+.lost-summer-theme.tone-none .ls-detail-price { color: #34d399; }
+.lost-summer-theme .ls-detail-desc {
+    font-size: 14px;
+    color: #a0aab2;
+    line-height: 22px;
+    margin: 0;
+}
+
+/* ─── Reçete / İçindekiler Bölümü ────────────────────────────────────── */
+.lost-summer-theme .ls-detail-recipe {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 4px;
+}
+.lost-summer-theme .ls-detail-recipe-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #bdc8d1;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 12px 0;
+}
+.lost-summer-theme .ls-detail-recipe-title .material-symbols-outlined {
+    color: #8ed5ff;
+}
+.lost-summer-theme.tone-warm .ls-detail-recipe-title .material-symbols-outlined { color: #f59e0b; }
+.lost-summer-theme.tone-none .ls-detail-recipe-title .material-symbols-outlined { color: #34d399; }
+
+.lost-summer-theme .ls-detail-recipe-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.lost-summer-theme .ls-detail-recipe-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 18px;
+}
+.lost-summer-theme .ls-recipe-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #8ed5ff;
+    flex-shrink: 0;
+}
+.lost-summer-theme.tone-warm .ls-recipe-dot { background: #f59e0b; }
+.lost-summer-theme.tone-none .ls-recipe-dot { background: #34d399; }
+
+.lost-summer-theme .ls-recipe-name {
+    flex: 1;
+    color: #e0e3e5;
+    font-weight: 500;
+}
+.lost-summer-theme .ls-recipe-amount {
+    color: #87929a;
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* ─── Detay Pop-Up Aksiyonlar ────────────────────────────────────────── */
+.lost-summer-theme .ls-detail-actions {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.lost-summer-theme .ls-detail-add-btn {
+    width: 100%;
+    padding: 14px 0 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    border-radius: 14px !important;
+}
+.lost-summer-theme .ls-detail-qty-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* ==========================================================================
+   QR MENU LIGHT MODE (Aydınlık / Beyaz Tema Desteği)
+   ========================================================================== */
+html.light-mode .lost-summer-theme {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme.tone-warm {
+    background: #faf8f5 !important;
+}
+html.light-mode .lost-summer-theme.tone-none {
+    background: #f4fdf8 !important;
+}
+html.light-mode .lost-summer-theme .ls-header {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+html.light-mode .lost-summer-theme .ls-brand-name {
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme.tone-warm .ls-brand-name {
+    color: #b45309 !important;
+}
+html.light-mode .lost-summer-theme.tone-none .ls-brand-name {
+    color: #047857 !important;
+}
+html.light-mode .lost-summer-theme .ls-category-bar {
+    background: rgba(248, 250, 252, 0.94) !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+html.light-mode .lost-summer-theme .ls-chip-inactive {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
+}
+html.light-mode .lost-summer-theme .ls-chip-inactive:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme .ls-search {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04) !important;
+}
+html.light-mode .lost-summer-theme .ls-search input {
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme .ls-search input::placeholder {
+    color: #94a3b8 !important;
+}
+html.light-mode .lost-summer-theme .ls-search .material-symbols-outlined {
+    color: #64748b !important;
+}
+html.light-mode .lost-summer-theme .ls-product-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+}
+html.light-mode .lost-summer-theme .ls-product-card:hover {
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08) !important;
+}
+html.light-mode .lost-summer-theme .ls-product-name {
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme .ls-product-desc {
+    color: #475569 !important;
+}
+html.light-mode .lost-summer-theme .ls-price {
+    color: #0284c7 !important;
+}
+html.light-mode .lost-summer-theme.tone-warm .ls-price {
+    color: #b45309 !important;
+}
+html.light-mode .lost-summer-theme.tone-none .ls-price {
+    color: #047857 !important;
+}
+html.light-mode .lost-summer-theme .ls-ingredient-tag {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border: 1px solid #e2e8f0 !important;
+}
+html.light-mode .lost-summer-theme .ls-ingredient-more {
+    color: #64748b !important;
+}
+html.light-mode .lost-summer-theme .ls-qty-controls {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+html.light-mode .lost-summer-theme .ls-qty-count {
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme .ls-bottom-nav {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-top: 1px solid #e2e8f0 !important;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08) !important;
+}
+html.light-mode .lost-summer-theme .ls-nav-btn {
+    color: #64748b !important;
+}
+html.light-mode .lost-summer-theme .ls-nav-label {
+    color: #475569 !important;
+}
+html.light-mode .lost-summer-theme .ls-nav-btn.active {
+    color: #0284c7 !important;
+}
+html.light-mode .lost-summer-theme.tone-warm .ls-nav-btn.active {
+    color: #d97706 !important;
+}
+html.light-mode .lost-summer-theme.tone-none .ls-nav-btn.active {
+    color: #059669 !important;
+}
+html.light-mode .lost-summer-theme .ls-modal-sheet {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.15) !important;
+}
+html.light-mode .lost-summer-theme .ls-modal-header {
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+html.light-mode .lost-summer-theme .ls-modal-title {
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme .ls-modal-close {
+    background: #f1f5f9 !important;
+    color: #64748b !important;
+}
+html.light-mode .lost-summer-theme .ls-cart-item {
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+html.light-mode .lost-summer-theme .ls-cart-item-name {
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme .ls-total-label {
+    color: #64748b !important;
+}
+html.light-mode .lost-summer-theme .ls-total-amount {
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme .ls-detail-name {
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme .ls-detail-desc {
+    color: #475569 !important;
+}
+html.light-mode .lost-summer-theme .ls-detail-recipe {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+}
+html.light-mode .lost-summer-theme .ls-detail-recipe-title {
+    color: #334155 !important;
+}
+html.light-mode .lost-summer-theme .ls-recipe-name {
+    color: #0f172a !important;
+}
+html.light-mode .lost-summer-theme .ls-recipe-amount {
+    color: #64748b !important;
+}

@@ -1,0 +1,214 @@
+/* GeneralSettingsModern.css */
+.admin-modern-settings {
+    font-family: 'Inter', sans-serif;
+    color: #e5e2e1;
+    background-color: transparent;
+    padding: 24px;
+}
+
+.admin-modern-settings .glass-panel {
+    background: rgba(30, 30, 30, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    border-radius: 0.75rem;
+    padding: 24px;
+}
+
+.admin-modern-settings .glass-panel.p-0 {
+    padding: 0;
+}
+
+.admin-modern-settings h2.page-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #e5e2e1;
+    margin: 0;
+}
+
+.admin-modern-settings p.page-subtitle {
+    font-size: 14px;
+    color: #d0c5af;
+    margin: 0;
+}
+
+.admin-modern-settings .text-primary { color: #f2ca50; }
+.admin-modern-settings .bg-primary { background-color: #f2ca50; color: #3c2f00; }
+.admin-modern-settings .bg-primary:hover { background-color: #e9c349; box-shadow: 0 0 15px rgba(212, 175, 55, 0.3); }
+.admin-modern-settings .text-on-surface { color: #e5e2e1; }
+.admin-modern-settings .text-on-surface-variant { color: #d0c5af; }
+.admin-modern-settings .bg-surface-container { background-color: #201f1f; }
+.admin-modern-settings .bg-surface-container-highest { background-color: #353534; }
+
+.admin-modern-settings .form-select,
+.admin-modern-settings .form-textarea,
+.admin-modern-settings .form-input {
+    width: 100%;
+    background-color: #201f1f;
+    border: 1px solid rgba(77, 70, 53, 0.3);
+    color: #e5e2e1;
+    border-radius: 0.5rem;
+    padding: 0.625rem;
+    outline: none;
+    font-size: 14px;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+
+.admin-modern-settings .form-select:focus,
+.admin-modern-settings .form-textarea:focus,
+.admin-modern-settings .form-input:focus {
+    border-color: #f2ca50;
+    box-shadow: 0 0 0 1px #f2ca50;
+}
+
+/* Custom Toggle Switch */
+.admin-modern-settings .modern-toggle-container {
+    position: relative;
+    display: inline-block;
+    width: 3rem;
+    height: 1.5rem;
+    vertical-align: middle;
+    user-select: none;
+}
+.admin-modern-settings .modern-toggle-checkbox {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+.admin-modern-settings .modern-toggle-label {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #353534;
+    border-radius: 9999px;
+    transition: .3s;
+}
+.admin-modern-settings .modern-toggle-label:before {
+    position: absolute;
+    content: "";
+    height: 1.25rem; width: 1.25rem;
+    left: 2px; bottom: 2px;
+    background-color: white;
+    border-radius: 50%;
+    transition: .3s;
+}
+.admin-modern-settings .modern-toggle-checkbox:checked + .modern-toggle-label {
+    background-color: #d4af37;
+}
+.admin-modern-settings .modern-toggle-checkbox:checked + .modern-toggle-label:before {
+    transform: translateX(1.5rem);
+}
+
+/* Grid Layout */
+.admin-modern-settings .grid-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+}
+@media (min-width: 1024px) {
+    .admin-modern-settings .grid-layout {
+        grid-template-columns: repeat(12, 1fr);
+    }
+    .admin-modern-settings .col-span-8 { grid-column: span 8 / span 8; }
+    .admin-modern-settings .col-span-4 { grid-column: span 4 / span 4; }
+}
+
+.admin-modern-settings .flex-center { display: flex; align-items: center; }
+.admin-modern-settings .flex-between { display: flex; align-items: center; justify-content: space-between; }
+.admin-modern-settings .gap-sm { gap: 16px; }
+.admin-modern-settings .gap-md { gap: 24px; }
+.admin-modern-settings .gap-xs { gap: 8px; }
+.admin-modern-settings .p-md { padding: 24px; }
+.admin-modern-settings .mb-sm { margin-bottom: 16px; }
+.admin-modern-settings .mb-md { margin-bottom: 24px; }
+.admin-modern-settings .mb-xs { margin-bottom: 8px; }
+.admin-modern-settings .mt-xs { margin-top: 8px; }
+.admin-modern-settings .pb-xs { padding-bottom: 8px; }
+.admin-modern-settings .pt-sm { padding-top: 16px; }
+.admin-modern-settings .border-t { border-top: 1px solid rgba(77, 70, 53, 0.1); }
+.admin-modern-settings .border-b { border-bottom: 1px solid rgba(77, 70, 53, 0.1); }
+.admin-modern-settings .font-label-sm { font-size: 12px; font-weight: 500; }
+.admin-modern-settings .font-label-lg { font-size: 14px; font-weight: 600; }
+.admin-modern-settings .font-headline-sm { font-size: 20px; font-weight: 600; }
+.admin-modern-settings .border-t-2 { border-top-width: 2px; }
+.admin-modern-settings .border-t-tertiary-container { border-top-color: #f7a00f; }
+.admin-modern-settings .text-tertiary-container { color: #f7a00f; }
+.admin-modern-settings .border-t-secondary-container { border-top-color: #00a572; }
+.admin-modern-settings .text-secondary-container { color: #00a572; }
+.admin-modern-settings .border-t-primary { border-top-color: #f2ca50; }
+.admin-modern-settings .save-btn {
+    display: flex; align-items: center; gap: 8px; padding: 10px 24px;
+    border-radius: 0.75rem; font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.3s; height: 44px;
+}
+.admin-modern-settings .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px; border-bottom: 1px solid rgba(77, 70, 53, 0.1); transition: background-color 0.2s;
+}
+.admin-modern-settings .setting-row:hover { background-color: rgba(53, 53, 52, 0.2); }
+.admin-modern-settings .setting-row:last-child { border-bottom: none; }
+
+/* =========================================
+   LIGHT MODE OVERRIDES
+   ========================================= */
+html.light-mode .admin-modern-settings {
+    color: #111827;
+}
+
+html.light-mode .admin-modern-settings .glass-panel {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+}
+
+html.light-mode .admin-modern-settings h2.page-title {
+    color: #111827;
+}
+
+html.light-mode .admin-modern-settings p.page-subtitle {
+    color: #6b7280;
+}
+
+html.light-mode .admin-modern-settings .text-primary { color: #d97706; }
+html.light-mode .admin-modern-settings .bg-primary { background-color: #d97706; color: #ffffff; }
+html.light-mode .admin-modern-settings .bg-primary:hover { background-color: #b45309; box-shadow: 0 0 15px rgba(217, 119, 6, 0.3); }
+html.light-mode .admin-modern-settings .text-on-surface { color: #111827; }
+html.light-mode .admin-modern-settings .text-on-surface-variant { color: #6b7280; }
+html.light-mode .admin-modern-settings .bg-surface-container { background-color: #f3f4f6; }
+html.light-mode .admin-modern-settings .bg-surface-container-highest { background-color: #e5e7eb; }
+
+html.light-mode .admin-modern-settings .form-select,
+html.light-mode .admin-modern-settings .form-textarea,
+html.light-mode .admin-modern-settings .form-input {
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    color: #111827;
+}
+
+html.light-mode .admin-modern-settings .form-select:focus,
+html.light-mode .admin-modern-settings .form-textarea:focus,
+html.light-mode .admin-modern-settings .form-input:focus {
+    border-color: #d97706;
+    box-shadow: 0 0 0 1px #d97706;
+}
+
+html.light-mode .admin-modern-settings .modern-toggle-label {
+    background-color: #d1d5db;
+}
+
+html.light-mode .admin-modern-settings .modern-toggle-checkbox:checked + .modern-toggle-label {
+    background-color: #d97706;
+}
+
+html.light-mode .admin-modern-settings .border-t { border-top: 1px solid #e5e7eb; }
+html.light-mode .admin-modern-settings .border-b { border-bottom: 1px solid #e5e7eb; }
+
+html.light-mode .admin-modern-settings .setting-row { border-bottom: 1px solid #f3f4f6; }
+html.light-mode .admin-modern-settings .setting-row:hover { background-color: #f9fafb; }
+
+html.light-mode .admin-modern-settings .text-tertiary-container { color: #d97706; }
+html.light-mode .admin-modern-settings .text-secondary-container { color: #059669; }

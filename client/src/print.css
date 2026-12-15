@@ -1,0 +1,143 @@
+/* Hide print area by default on screen */
+#print-area {
+    display: none;
+}
+
+/* Thermal Printer Styles */
+@media print {
+
+    /* Hide everything by default */
+    body * {
+        visibility: hidden;
+    }
+
+    /* Only show the print container or report container */
+    #print-area,
+    #print-area *,
+    .report-print-container,
+    .report-print-container * {
+        visibility: visible;
+    }
+
+    #print-area {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Report Print Styles (A4) */
+    .report-print-container {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 20px;
+        background: white !important;
+        color: black !important;
+        font-size: 12pt;
+    }
+
+    .report-print-container h3 {
+        color: black !important;
+        border-bottom: 1px solid black !important;
+    }
+
+    .report-print-container .app-card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+    }
+
+    .report-print-container .print-header {
+        display: block !important;
+    }
+
+    /* Remove browser headers/footers & Set Size to 58mm */
+    @page {
+        margin: 0;
+        size: 58mm auto;
+        /* 58mm width, auto height */
+    }
+}
+
+/* Base Receipt Style */
+.receipt {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11px;
+    line-height: 1.2;
+    color: black;
+    background: white;
+    padding: 5px;
+    /* Reduced padding for small paper */
+    width: 58mm;
+    max-width: 58mm;
+}
+
+.receipt-header {
+    text-align: center;
+    margin-bottom: 10px;
+    border-bottom: 1px dashed black;
+    padding-bottom: 5px;
+}
+
+.receipt-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.receipt-info {
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+}
+
+.receipt-table th {
+    text-align: left;
+    border-bottom: 1px solid black;
+    font-size: 10px;
+}
+
+.receipt-table td {
+    padding: 2px 0;
+}
+
+.receipt-total {
+    text-align: right;
+    font-weight: bold;
+    border-top: 1px dashed black;
+    padding-top: 5px;
+    margin-top: 5px;
+    font-size: 14px;
+}
+
+.receipt-footer {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 10px;
+    border-top: 1px dashed black;
+    padding-top: 5px;
+}
+
+/* 58mm specific adjustments (approx 200px-220px printable) */
+.receipt-58mm {
+    width: 58mm;
+    max-width: 58mm;
+    font-size: 11px;
+}
+
+/* 80mm specific adjustments (approx 280px-300px printable) */
+.receipt-80mm {
+    width: 80mm;
+    max-width: 80mm;
+    font-size: 12px;
+}

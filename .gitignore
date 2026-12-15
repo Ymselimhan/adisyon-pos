@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+client/dist/
+client/dist-demo/
+build/
+server/public/
+*.exe
+
+# Environment & secrets
+.env
+server/.env
+client/.env
+.env.local
+.env.*.local
+
+# Databases & backups
+*.sqlite
+*.sqlite*
+*.db
+*.bak
+*.bak*
+*.sql
+yedek/
+server/backups/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Runtime uploads & data (keep folder structure)
+uploads/*
+!uploads/.gitkeep
+server/uploads/*
+data/*
+!data/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vite/
+client/.vite/
