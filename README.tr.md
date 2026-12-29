@@ -2,7 +2,14 @@
 
 # Adisyon POS
 
+![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.1.0-orange)
+
 Restoran, lokanta, kafe, pastane ve büfeler için **React + Vite**, **Node.js + Express**, **Socket.IO** ve **PostgreSQL** ile geliştirilmiş açık kaynaklı, kendi sunucunuzda çalıştırabileceğiniz (self-hosted) Adisyon & Sipariş Yönetim Sistemi.
+
+### `v1.1.0` Yenilikleri
+- **Modüler Backend Mimarisi:** Express rotaları `server/src/routes/` (`orders.js`, `reports.js`, `courier.js`, `tables.js`, `customers.js`, `expenses.js`), `server/src/middleware/security.js` ve `server/src/utils/finance.js` altına ayrıldı.
+- **Otomatik Birim Testleri:** `server/tests/` altında `finance.test.js`, `modules.test.js` ve `security.test.js` eklendi.
+- **Güncel Arayüz (UX):** Garson, Kasiyer, Yönetici, GoogleMenu, Parçalı Ödeme (`SplitPaymentModal`) ve Adet Tuş Takımı (`QuantityKeypadModal`) bileşenleri iyileştirildi.
 
 ## Özellikler ve Roller
 

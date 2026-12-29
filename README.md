@@ -2,7 +2,14 @@
 
 # Adisyon POS
 
+![Version](https://img.shields.io/badge/version-v1.1.0-orange)
+
 A self-hosted, open-source Restaurant, Cafe, Patisserie, and Fast-Food Point of Sale (POS) & Order Management System built with **React + Vite**, **Node.js + Express**, **Socket.IO**, and **PostgreSQL**.
+
+### What's New in `v1.1.0`
+- **Modular Backend Architecture:** Split Express routes under `server/src/routes/` (`orders.js`, `reports.js`, `courier.js`, `tables.js`, `customers.js`, `expenses.js`), `server/src/middleware/security.js`, and `server/src/utils/finance.js`.
+- **Automated Tests:** Added unit tests under `server/tests/` (`finance.test.js`, `modules.test.js`, `security.test.js`).
+- **Updated Frontend UX:** Improved Waiter, Cashier, Admin, GoogleMenu, SplitPaymentModal, and QuantityKeypadModal components.
 
 ## Features & Roles
 
