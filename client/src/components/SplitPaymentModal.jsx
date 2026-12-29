@@ -168,7 +168,7 @@ const SplitPaymentModal = ({ isOpen, onClose, totalAmount, onConfirm, orderItems
             body: JSON.stringify({
                 sourceOrderId: orderId,
                 items: itemsToPay,
-                paymentMethod: method === 'pos' ? 'credit_card' : (method === 'credit' ? 'credit' : 'cash'),
+                paymentMethod: method === 'pos' ? 'credit_card' : (method === 'credit' ? 'credit' : (method === 'ikram' ? 'ikram' : 'cash')),
                 customerId: customerId
             })
         })
@@ -196,7 +196,7 @@ const SplitPaymentModal = ({ isOpen, onClose, totalAmount, onConfirm, orderItems
             <div 
                 className="modal-content"
                 onClick={(e) => e.stopPropagation()}
-                style={{ background: 'var(--bg-card)', padding: '0', borderRadius: '16px', width: '600px', maxWidth: '95%', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '90vh', boxShadow: '0 24px 60px rgba(0,0,0,0.5)', border: '1px solid var(--border-color)', borderTop: '3px solid var(--accent-color)' }}>
+                style={{ background: 'var(--bg-card)', padding: '0', borderRadius: '16px', width: '600px', maxWidth: '95%', height: '645px', maxHeight: '92vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(0,0,0,0.5)', border: '1px solid var(--border-color)', borderTop: '3px solid var(--accent-color)' }}>
                 {/* Header & Tabs */}
                 <div style={{ background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-color)' }}>
                     <div className="flex-between p-lg" style={{ paddingBottom: '0.5rem' }}>
@@ -221,23 +221,24 @@ const SplitPaymentModal = ({ isOpen, onClose, totalAmount, onConfirm, orderItems
                     </div>
                 </div>
 
-                <div key={activeTab} className="anim-fade-in-up" style={{ padding: '1.75rem', overflowY: 'auto' }}>
+                <div key={activeTab} className="anim-slide-side split-modal-body" style={{ padding: '1rem 1.4rem', overflowY: activeTab === 'items' ? 'auto' : 'hidden', flex: 1, display: 'flex', flexDirection: 'column', scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    <style>{`.split-modal-body::-webkit-scrollbar { display: none; }`}</style>
 
                     {activeTab === 'amount' && (
                         <div>
-                            <div style={{ marginBottom: '1rem', textAlign: 'center', fontSize: '1.2rem' }}>
+                            <div style={{ marginBottom: '0.65rem', textAlign: 'center', fontSize: '1.15rem' }}>
                                 <div>Toplam Hesap: <span style={{ fontWeight: 'bold', color: 'var(--accent-color)' }}>{totalAmount.toFixed(2)} TL</span></div>
                             </div>
 
-                            <div style={{ marginBottom: '1rem' }}>
-                                <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '5px' }}>Ödenecek Tutar</label>
+                            <div style={{ marginBottom: '0.65rem' }}>
+                                <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '4px', fontSize: '0.9rem' }}>Ödenecek Tutar</label>
                                 <input
                                     type="text"
                                     inputMode="none"
                                     readOnly
                                     value={inputAmount}
                                     placeholder="0.00"
-                                    style={{ width: '100%', padding: '12px', fontSize: '1.5rem', borderRadius: '8px', border: '2px solid var(--border-color)', background: 'var(--bg-primary)', color: 'var(--text-primary)', textAlign: 'center', fontWeight: 'bold' }}
+                                    style={{ width: '100%', padding: '10px', fontSize: '1.4rem', borderRadius: '8px', border: '2px solid var(--border-color)', background: 'var(--bg-primary)', color: 'var(--text-primary)', textAlign: 'center', fontWeight: 'bold' }}
                                 />
                             </div>
 
@@ -271,25 +272,29 @@ const SplitPaymentModal = ({ isOpen, onClose, totalAmount, onConfirm, orderItems
                                                 });
                                             }
                                         }}
-                                        style={{ height: '48px', borderRadius: '8px', fontSize: '1.25rem', fontWeight: 'bold', border: '1px solid var(--border-color)', background: 'var(--bg-surface)', color: 'var(--text-primary)', cursor: 'pointer' }}
+                                        style={{ height: '42px', borderRadius: '8px', fontSize: '1.15rem', fontWeight: 'bold', border: '1px solid var(--border-color)', background: 'var(--bg-surface)', color: 'var(--text-primary)', cursor: 'pointer' }}
                                     >
                                         {k}
                                     </button>
                                 ))}
                             </div>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
-                                <button onClick={() => handleAmountConfirm('cash')} className="app-btn-secondary" style={{ padding: '15px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', borderRadius: '8px' }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: '24px', color: 'var(--success-color)' }}>payments</span>
-                                    <span style={{ fontWeight: 'bold' }}>Nakit</span>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '10px' }}>
+                                <button onClick={() => handleAmountConfirm('cash')} className="app-btn-secondary" style={{ padding: '11px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px', borderRadius: '8px' }}>
+                                    <span className="material-symbols-outlined" style={{ fontSize: '22px', color: 'var(--success-color)' }}>payments</span>
+                                    <span style={{ fontWeight: 'bold', fontSize: '0.86rem' }}>Nakit</span>
                                 </button>
-                                <button onClick={() => handleAmountConfirm('pos')} className="app-btn-secondary" style={{ padding: '15px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', borderRadius: '8px' }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: '24px', color: 'var(--accent-color)' }}>credit_card</span>
-                                    <span style={{ fontWeight: 'bold' }}>Kart (POS)</span>
+                                <button onClick={() => handleAmountConfirm('pos')} className="app-btn-secondary" style={{ padding: '11px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px', borderRadius: '8px' }}>
+                                    <span className="material-symbols-outlined" style={{ fontSize: '22px', color: 'var(--accent-color)' }}>credit_card</span>
+                                    <span style={{ fontWeight: 'bold', fontSize: '0.86rem' }}>Kart (POS)</span>
                                 </button>
-                                <button onClick={() => handleAmountConfirm('veresiye')} className="app-btn-secondary" style={{ padding: '15px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', borderRadius: '8px' }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: '24px', color: 'var(--danger-color)' }}>menu_book</span>
-                                    <span style={{ fontWeight: 'bold' }}>Veresiye</span>
+                                <button onClick={() => handleAmountConfirm('veresiye')} className="app-btn-secondary" style={{ padding: '11px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px', borderRadius: '8px' }}>
+                                    <span className="material-symbols-outlined" style={{ fontSize: '22px', color: 'var(--danger-color)' }}>menu_book</span>
+                                    <span style={{ fontWeight: 'bold', fontSize: '0.86rem' }}>Veresiye</span>
+                                </button>
+                                <button onClick={() => handleAmountConfirm('ikram')} className="app-btn-secondary" style={{ padding: '11px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px', borderRadius: '8px' }}>
+                                    <span className="material-symbols-outlined" style={{ fontSize: '22px', color: '#a855f7' }}>featured_seasonal_and_gifts</span>
+                                    <span style={{ fontWeight: 'bold', fontSize: '0.86rem' }}>İkram</span>
                                 </button>
                             </div>
                         </div>
@@ -372,11 +377,11 @@ const SplitPaymentModal = ({ isOpen, onClose, totalAmount, onConfirm, orderItems
                                     <span style={{ fontSize: '1.1rem' }}>Seçilen Tutar:</span>
                                     <span style={{ fontSize: '1.4rem', fontWeight: 'bold', color: 'var(--accent-color)' }}>{getSelectedTotal()} TL</span>
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: mergePaymentButtons ? '2fr 1fr' : '1fr 1fr 1fr', gap: '10px' }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: mergePaymentButtons ? '2fr 1fr 1fr' : 'repeat(auto-fit, minmax(110px, 1fr))', gap: '8px' }}>
                                     {mergePaymentButtons ? (
                                         <button
                                             onClick={() => handleItemPayment('pos')}
-                                            style={{ padding: '15px 5px', background: 'var(--success-color)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9rem' }}
+                                            style={{ padding: '14px 5px', background: 'var(--success-color)', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.88rem' }}
                                         >
                                             ✅ {t('mixedPayment') || 'ÖDENDİ'}
                                         </button>
@@ -384,13 +389,13 @@ const SplitPaymentModal = ({ isOpen, onClose, totalAmount, onConfirm, orderItems
                                         <>
                                             <button
                                                 onClick={() => handleItemPayment('cash')}
-                                                style={{ padding: '15px 5px', background: 'var(--success-color)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9rem' }}
+                                                style={{ padding: '14px 5px', background: 'var(--success-color)', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.88rem' }}
                                             >
                                                 💵 Nakit
                                             </button>
                                             <button
                                                 onClick={() => handleItemPayment('pos')}
-                                                style={{ padding: '15px 5px', background: 'var(--info-color)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9rem' }}
+                                                style={{ padding: '14px 5px', background: 'var(--info-color)', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.88rem' }}
                                             >
                                                 💳 Kart
                                             </button>
@@ -398,9 +403,15 @@ const SplitPaymentModal = ({ isOpen, onClose, totalAmount, onConfirm, orderItems
                                     )}
                                     <button
                                         onClick={() => handleItemPayment('credit')}
-                                        style={{ padding: '15px 5px', background: '#e67e22', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9rem' }}
+                                        style={{ padding: '14px 5px', background: '#e67e22', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.88rem' }}
                                     >
                                         📝 Veresiye
+                                    </button>
+                                    <button
+                                        onClick={() => handleItemPayment('ikram')}
+                                        style={{ padding: '14px 5px', background: '#9333ea', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.88rem' }}
+                                    >
+                                        🎁 İkram
                                     </button>
                                 </div>
                             </div>

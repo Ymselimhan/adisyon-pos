@@ -102,7 +102,8 @@ export function SettingsProvider({ children }) {
                     })(),
                     phoneLandline: data.phoneLandline || '',
                     phoneMobile: data.phoneMobile || '',
-                    googleMapsUrl: data.googleMapsUrl || ''
+                    googleMapsUrl: data.googleMapsUrl || '',
+                    googleMenuPairings: data.googleMenuPairings || ''
                 });
             }
         } catch (error) {

@@ -32,6 +32,9 @@ ChartJS.register(
     ArcElement
 );
 
+const LISANS_SUNUCULAR = (import.meta.env.VITE_LICENSE_SERVERS || "").split(",").map((s) => s.trim()).filter(Boolean);
+const LISANS_SUNUCU = LISANS_SUNUCULAR[0];
+
 const escapeHtml = (val) => String(val ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -4585,7 +4588,18 @@ function ReportsPanel({ isMobile, isCompact, setConfirmModal, confirmModal }) {
                                                                     <div style={{ fontSize: '12px', color: '#8a8070', marginBottom: '4px' }}>Yöntem</div>
                                                                     <div style={{ color: 'var(--text-main)', fontSize: '14px', fontWeight: 500 }}>
                                                                         {order.paymentMethod === 'split' ? (
-                                                                            `N: ${order.payments?.find(p => p.method === 'cash')?.amount || 0} / K: ${order.payments?.find(p => p.method === 'pos' || p.method === 'credit_card')?.amount || 0}`
+                                                                            (() => {
+                                                                                const _c = order.payments?.find(p => p.method === 'cash')?.amount || 0;
+                                                                                const _p = order.payments?.find(p => p.method === 'pos' || p.method === 'credit_card')?.amount || 0;
+                                                                                const _i = order.payments?.find(p => p.method === 'ikram')?.amount || 0;
+                                                                                const _v = order.payments?.find(p => p.method === 'veresiye' || p.method === 'credit')?.amount || 0;
+                                                                                const pts = [];
+                                                                                if (_c > 0) pts.push(`N: ${_c}`);
+                                                                                if (_p > 0) pts.push(`K: ${_p}`);
+                                                                                if (_i > 0) pts.push(`🎁 İkram: ${_i}`);
+                                                                                if (_v > 0) pts.push(`📒 Veresiye: ${_v}`);
+                                                                                return pts.length ? pts.join(' / ') : 'Parçalı';
+                                                                            })()
                                                                         ) : (
                                                                             order.paymentMethod === 'pos' || order.paymentMethod === 'credit_card' ? t('creditCard') :
                                                                                 order.paymentMethod === 'cash' ? t('cash') :
@@ -4654,7 +4668,18 @@ function ReportsPanel({ isMobile, isCompact, setConfirmModal, confirmModal }) {
                                                             <td style={{ padding: '14px 20px', color: 'var(--text-muted)', fontSize: '14px' }}>
                                                                 {order.paymentMethod === 'split' ? (
                                                                     <span style={{ fontSize: '12px', background: 'rgba(255,255,255,0.1)', padding: '4px 8px', borderRadius: '4px' }}>
-                                                                        N: {order.payments?.find(p => p.method === 'cash')?.amount || 0} / K: {order.payments?.find(p => p.method === 'pos' || p.method === 'credit_card')?.amount || 0}
+                                                                        {(() => {
+                                                                            const _c = order.payments?.find(p => p.method === 'cash')?.amount || 0;
+                                                                            const _p = order.payments?.find(p => p.method === 'pos' || p.method === 'credit_card')?.amount || 0;
+                                                                            const _i = order.payments?.find(p => p.method === 'ikram')?.amount || 0;
+                                                                            const _v = order.payments?.find(p => p.method === 'veresiye' || p.method === 'credit')?.amount || 0;
+                                                                            const pts = [];
+                                                                            if (_c > 0) pts.push(`N: ${_c}`);
+                                                                            if (_p > 0) pts.push(`K: ${_p}`);
+                                                                            if (_i > 0) pts.push(`🎁 İkram: ${_i}`);
+                                                                            if (_v > 0) pts.push(`📒 Veresiye: ${_v}`);
+                                                                            return pts.length ? pts.join(' / ') : 'Parçalı';
+                                                                        })()}
                                                                     </span>
                                                                 ) : (
                                                                     order.paymentMethod === 'pos' || order.paymentMethod === 'credit_card' ? t('creditCard') :
@@ -5243,11 +5268,97 @@ function ExpensesManagement({ isMobile, setConfirmModal, confirmModal }) {
 
 function QRMenuManagement({ isMobile }) {
     const { t } = useLanguage();
-    const { shopName, shopLogo, phoneLandline: ctxLandline, phoneMobile: ctxMobile, googleMapsUrl: ctxMaps } = useSettings();
+    const { shopName, shopLogo, phoneLandline: ctxLandline, phoneMobile: ctxMobile, googleMapsUrl: ctxMaps, googleMenuPairings: ctxPairings, updateBulkSettings } = useSettings();
     const [tables, setTables] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedTable, setSelectedTable] = useState(null);
     const [qrTab, setQrTab] = useState('tables'); // 'tables' | 'googlemenu'
+    const [visitStats, setVisitStats] = useState(null);
+    const [visitLoading, setVisitLoading] = useState(false);
+    const [visitDays, setVisitDays] = useState(7);
+    const [pairingCats, setPairingCats] = useState([]);
+    const [selectedPairings, setSelectedPairings] = useState([]);
+    const [pairingSearch, setPairingSearch] = useState('');
+    const [pairingSaving, setPairingSaving] = useState(false);
+
+    const fetchVisitStats = async (days = visitDays) => {
+        setVisitLoading(true);
+        try {
+            const res = await fetch(`/api/admin/menu-visits?days=${days}&source=google`, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                setVisitStats(data);
+            }
+        } catch (err) {
+            console.error('Menu visits fetch error:', err);
+        } finally {
+            setVisitLoading(false);
+        }
+    };
+
+    const resetVisitStats = async () => {
+        if (!window.confirm('Tüm Google Menü ziyaret istatistikleri sıfırlansın mı?')) return;
+        try {
+            const res = await fetch('/api/admin/menu-visits', {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            if (res.ok) fetchVisitStats(visitDays);
+        } catch (err) {
+            console.error('Menu visits reset error:', err);
+        }
+    };
+
+    useEffect(() => {
+        if (qrTab === 'googlemenu') {
+            fetchVisitStats(visitDays);
+            if (pairingCats.length === 0) {
+                fetch('/api/public/menu')
+                    .then(r => r.json())
+                    .then(data => {
+                        if (Array.isArray(data)) setPairingCats(data.filter(c => c.name !== 'Sistem'));
+                    })
+                    .catch(() => {});
+            }
+        }
+    }, [qrTab, visitDays]);
+
+    useEffect(() => {
+        if (!ctxPairings) {
+            setSelectedPairings([]);
+            return;
+        }
+        try {
+            const parsed = JSON.parse(ctxPairings);
+            if (Array.isArray(parsed)) setSelectedPairings(parsed.map(Number).filter(Boolean));
+        } catch (_) {}
+    }, [ctxPairings]);
+
+    const togglePairing = (prodId) => {
+        setSelectedPairings(prev => (
+            prev.includes(prodId) ? prev.filter(id => id !== prodId) : [...prev, prodId]
+        ));
+    };
+
+    const savePairings = async (idsToSave = selectedPairings) => {
+        setPairingSaving(true);
+        try {
+            const result = await updateBulkSettings({ googleMenuPairings: JSON.stringify(idsToSave) });
+            if (result?.success) {
+                setSelectedPairings(idsToSave);
+                alert(idsToSave.length > 0 ? 'Yanında İyi Gider ürünleri kaydedildi!' : 'Öneriler otomatik moda döndürüldü!');
+            } else {
+                alert(result?.error || 'Kaydedilirken bir hata oluştu.');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Kaydedilirken bir hata oluştu.');
+        } finally {
+            setPairingSaving(false);
+        }
+    };
 
     // Get host IP dynamically or from local storage
     const protocol = window.location.protocol;
@@ -5280,18 +5391,13 @@ function QRMenuManagement({ isMobile }) {
 
     const saveContactSettings = async () => {
         try {
-            const res = await fetch('/api/settings/update-bulk', {
-                method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
-                },
-                body: JSON.stringify({ 
-                    settings: { googleMapsUrl, phoneLandline, phoneMobile } 
-                })
-            });
-            if (res.ok) alert('İletişim bilgileri başarıyla kaydedildi!');
-            else alert('Kaydedilirken bir hata oluştu.');
+            const result = await updateBulkSettings({ googleMapsUrl, phoneLandline, phoneMobile });
+            if (result?.success) {
+                localStorage.setItem('googleMapsUrl', googleMapsUrl);
+                alert('İletişim bilgileri başarıyla kaydedildi!');
+            } else {
+                alert(result?.error || 'Kaydedilirken bir hata oluştu.');
+            }
         } catch (err) {
             console.error(err);
             alert('Kaydedilirken bir hata oluştu.');
@@ -5742,6 +5848,236 @@ function QRMenuManagement({ isMobile }) {
             {/* === GOOGLE MENÜ SEKMESİ === */}
             {qrTab === 'googlemenu' && (
             <div>
+                {/* Google Menü Ziyaret İstatistikleri */}
+                <div className="glass-panel no-print" style={{ padding: '24px', marginBottom: '24px', borderTop: '2px solid #34a853' }}>
+                    <style>{`
+                        .menu-visits-table-wrap {
+                            overflow: auto;
+                            max-inline-size: 100%;
+                            max-block-size: min(420px, 65vh);
+                            container-type: inline-size;
+                            border-radius: 10px;
+                            border: 1px solid rgba(255,255,255,0.08);
+                        }
+                        .menu-visits-table {
+                            width: 100%;
+                            border-collapse: separate;
+                            border-spacing: 0;
+                            font-size: 13px;
+                            text-align: left;
+                            --label-1: "Tarih / Saat";
+                            --label-2: "Cihaz";
+                            --label-3: "Sistem / Tarayıcı";
+                            --label-4: "Konum";
+                            --label-5: "Kaynak";
+                        }
+                        .menu-visits-table caption {
+                            text-align: left;
+                            padding: 10px 12px;
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: var(--text-muted);
+                        }
+                        .menu-visits-table thead {
+                            position: sticky;
+                            inset-block-start: 0;
+                            z-index: 1;
+                            background: var(--bg-card, #181a20);
+                        }
+                        .menu-visits-table th,
+                        .menu-visits-table td {
+                            padding: 10px 12px;
+                            border-bottom: 1px solid rgba(255,255,255,0.06);
+                            white-space: nowrap;
+                        }
+                        .menu-visits-table tbody th {
+                            position: sticky;
+                            inset-inline-start: 0;
+                            background: var(--bg-card, #181a20);
+                            font-weight: 600;
+                            color: var(--text-main);
+                        }
+                        @container (width < 600px) {
+                            .menu-visits-table,
+                            .menu-visits-table thead,
+                            .menu-visits-table tbody,
+                            .menu-visits-table tr,
+                            .menu-visits-table th,
+                            .menu-visits-table td {
+                                display: block;
+                            }
+                            .menu-visits-table thead {
+                                display: none;
+                            }
+                            .menu-visits-table tr {
+                                margin-block-end: 12px;
+                                border: 1px solid rgba(255,255,255,0.1);
+                                border-radius: 10px;
+                                overflow: hidden;
+                            }
+                            .menu-visits-table tbody th {
+                                position: sticky;
+                                inset-block-start: 0;
+                                z-index: 2;
+                                background: rgba(242,202,80,0.08);
+                            }
+                            .menu-visits-table td {
+                                white-space: normal;
+                            }
+                            .menu-visits-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 600; color: var(--text-muted); }
+                            .menu-visits-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 600; color: var(--text-muted); }
+                            .menu-visits-table td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 600; color: var(--text-muted); }
+                            .menu-visits-table td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 600; color: var(--text-muted); }
+                        }
+                    `}</style>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <span style={{ fontSize: '28px' }}>📊</span>
+                            <div>
+                                <h3 style={{ margin: 0, fontSize: '18px', color: 'var(--text-main)' }}>Google Menü Ziyaret İstatistikleri (/menu)</h3>
+                                <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '13px' }}>Günlük tekil kişi, cihaz ve şehir/ülke konum dağılımı</p>
+                            </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                            {[
+                                { label: 'Bugün', val: 1 },
+                                { label: 'Son 7 Gün', val: 7 },
+                                { label: 'Son 30 Gün', val: 30 }
+                            ].map(opt => (
+                                <button
+                                    key={opt.val}
+                                    onClick={() => setVisitDays(opt.val)}
+                                    className={visitDays === opt.val ? 'saray-btn-primary' : 'saray-btn-secondary'}
+                                    style={{ padding: '6px 14px', fontSize: '13px' }}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
+                            <button
+                                onClick={() => fetchVisitStats(visitDays)}
+                                disabled={visitLoading}
+                                className="saray-btn-secondary"
+                                style={{ padding: '6px 12px', fontSize: '13px' }}
+                            >
+                                {visitLoading ? '⏳' : '🔄 Yenile'}
+                            </button>
+                            <button
+                                onClick={resetVisitStats}
+                                disabled={visitLoading}
+                                className="saray-btn-secondary"
+                                style={{ padding: '6px 12px', fontSize: '13px', color: '#ef4444', borderColor: 'rgba(239,68,68,0.35)' }}
+                            >
+                                🗑️ Sıfırla
+                            </button>
+                        </div>
+                    </div>
+
+                    {visitStats ? (
+                        <>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+                                <div style={{ background: 'rgba(52,168,83,0.08)', border: '1px solid rgba(52,168,83,0.25)', borderRadius: '12px', padding: '14px' }}>
+                                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Bugün Tekil Kişi</div>
+                                    <div style={{ fontSize: '24px', fontWeight: 800, color: '#34a853', marginTop: '4px' }}>{visitStats.today?.unique ?? 0}</div>
+                                </div>
+                                <div style={{ background: 'rgba(66,133,244,0.08)', border: '1px solid rgba(66,133,244,0.25)', borderRadius: '12px', padding: '14px' }}>
+                                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Bugün Açılma</div>
+                                    <div style={{ fontSize: '24px', fontWeight: 800, color: '#4285f4', marginTop: '4px' }}>{visitStats.today?.total ?? 0}</div>
+                                </div>
+                                <div style={{ background: 'rgba(242,202,80,0.08)', border: '1px solid rgba(242,202,80,0.25)', borderRadius: '12px', padding: '14px' }}>
+                                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Son {visitStats.range?.days} Gün Tekil</div>
+                                    <div style={{ fontSize: '24px', fontWeight: 800, color: '#f2ca50', marginTop: '4px' }}>{visitStats.range?.unique ?? 0}</div>
+                                </div>
+                                <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '14px' }}>
+                                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Son {visitStats.range?.days} Gün Toplam</div>
+                                    <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>{visitStats.range?.total ?? 0}</div>
+                                </div>
+                            </div>
+
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+                                {/* Günlük Dağılım */}
+                                <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '14px' }}>
+                                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#f2ca50', marginBottom: '10px' }}>📅 Günlük Tıklama</div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '180px', overflowY: 'auto' }}>
+                                        {(visitStats.daily || []).slice().reverse().map(d => (
+                                            <div key={d.date} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', padding: '4px 0', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                                                <span style={{ color: 'var(--text-muted)' }}>{d.date}</span>
+                                                <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{d.unique} kişi <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>({d.total})</span></span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Cihaz & Sistem */}
+                                <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '14px' }}>
+                                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#4285f4', marginBottom: '10px' }}>📱 Cihaz & Sistem</div>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+                                        {(visitStats.devices?.byType || []).map(x => (
+                                            <span key={x.name} style={{ fontSize: '12px', padding: '4px 8px', borderRadius: '8px', background: 'rgba(66,133,244,0.12)', color: '#8ab4f8' }}>
+                                                {x.name}: <strong>{x.count}</strong>
+                                            </span>
+                                        ))}
+                                    </div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                                        {(visitStats.devices?.byOs || []).map(x => (
+                                            <div key={x.name} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
+                                                <span style={{ color: 'var(--text-muted)' }}>{x.name}</span>
+                                                <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{x.count}</span>
+                                            </div>
+                                        ))}
+                                        {(!visitStats.devices?.byOs?.length) && <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Henüz veri yok</span>}
+                                    </div>
+                                </div>
+
+                                {/* Konumlar */}
+                                <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '14px' }}>
+                                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#ea4335', marginBottom: '10px' }}>📍 Konumlar</div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '180px', overflowY: 'auto' }}>
+                                        {(visitStats.locations || []).map(loc => (
+                                            <div key={loc.location} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', padding: '4px 0', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                                                <span style={{ color: 'var(--text-main)' }}>{loc.location}</span>
+                                                <span style={{ fontWeight: 600, color: '#f2ca50' }}>{loc.unique} kişi <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>({loc.count})</span></span>
+                                            </div>
+                                        ))}
+                                        {(!visitStats.locations?.length) && <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Henüz veri yok</span>}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Son Ziyaretler Tablosu */}
+                            {visitStats.recent?.length > 0 && (
+                                <div tabIndex={0} role="region" aria-labelledby="menu-visits-table-caption" className="table-wrapper menu-visits-table-wrap">
+                                    <table className="menu-visits-table">
+                                        <caption id="menu-visits-table-caption">Son {visitStats.recent.length} Google Menü Ziyareti</caption>
+                                        <thead>
+                                            <tr>
+                                                <th>Tarih / Saat</th>
+                                                <th>Cihaz</th>
+                                                <th>Sistem / Tarayıcı</th>
+                                                <th>Konum</th>
+                                                <th>Kaynak</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {visitStats.recent.map(v => (
+                                                <tr key={v.id}>
+                                                    <th>{new Date(v.createdAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</th>
+                                                    <td>{v.deviceType}</td>
+                                                    <td>{v.os} / {v.browser}</td>
+                                                    <td>{[v.city, v.country].filter(Boolean).join(', ') || 'Bilinmiyor'}</td>
+                                                    <td>{v.referrer || 'Doğrudan'}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <div style={{ color: 'var(--text-muted)', fontSize: '13px' }}>{visitLoading ? 'İstatistikler yükleniyor...' : 'Veri yüklenemedi.'}</div>
+                    )}
+                </div>
+
                 <div className="glass-panel no-print" style={{ padding: '24px', marginBottom: '24px', borderTop: '2px solid #4285f4' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
                         <span style={{ fontSize: '32px' }}>🌐</span>
@@ -5784,11 +6120,11 @@ function QRMenuManagement({ isMobile }) {
                     <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '16px' }}>
                         <div style={{ flex: 1, minWidth: '200px' }}>
                             <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: 600 }}>Sabit Telefon</label>
-                            <input type="text" className="saray-input" placeholder="0346 512 55 12" value={phoneLandline} onChange={e => setPhoneLandline(e.target.value)} style={{ width: '100%' }} />
+                            <input type="text" className="saray-input" placeholder="0xxx xxx xx xx" value={phoneLandline} onChange={e => setPhoneLandline(e.target.value)} style={{ width: '100%' }} />
                         </div>
                         <div style={{ flex: 1, minWidth: '200px' }}>
                             <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: 600 }}>GSM (Cep)</label>
-                            <input type="text" className="saray-input" placeholder="0554 656 24 85" value={phoneMobile} onChange={e => setPhoneMobile(e.target.value)} style={{ width: '100%' }} />
+                            <input type="text" className="saray-input" placeholder="05xx xxx xx xx" value={phoneMobile} onChange={e => setPhoneMobile(e.target.value)} style={{ width: '100%' }} />
                         </div>
                     </div>
 
@@ -5815,6 +6151,93 @@ function QRMenuManagement({ isMobile }) {
                         💾 İletişim ve Konum Bilgilerini Kaydet
                     </button>
                     
+                </div>
+
+                {/* Yanında İyi Gider Önerileri */}
+                <div className="glass-panel no-print" style={{ padding: '24px', marginBottom: '24px', borderTop: '2px solid #f2ca50' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                            <span style={{ fontSize: '28px' }}>✨</span>
+                            <div>
+                                <h3 style={{ margin: 0, fontSize: '18px', color: 'var(--text-main)' }}>Yanında İyi Gider Ürünleri (Google Menü)</h3>
+                                <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '13px' }}>
+                                    Ürün detayında önerilecek ürünleri seçin. Hiçbiri seçili değilse İçecek/Tatlı/Salata/Meze kategorilerinden otomatik seçilir.
+                                </p>
+                            </div>
+                        </div>
+                        <span style={{ fontSize: '12px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: 'rgba(242,202,80,0.14)', color: '#f2ca50' }}>
+                            {selectedPairings.length > 0 ? `${selectedPairings.length} ürün seçili` : 'Otomatik Mod'}
+                        </span>
+                    </div>
+
+                    <input
+                        type="text"
+                        className="saray-input"
+                        placeholder="Ürün ara..."
+                        value={pairingSearch}
+                        onChange={e => setPairingSearch(e.target.value)}
+                        style={{ width: '100%', maxWidth: '340px', marginBottom: '14px' }}
+                    />
+
+                    <div style={{ maxHeight: '260px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingRight: '4px', marginBottom: '16px' }}>
+                        {pairingCats.map(cat => {
+                            const prods = (cat.Products || []).filter(p =>
+                                !pairingSearch.trim() || p.name.toLowerCase().includes(pairingSearch.toLowerCase())
+                            );
+                            if (prods.length === 0) return null;
+                            return (
+                                <div key={`pair-cat-${cat.id}`}>
+                                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#f2ca50', marginBottom: '6px' }}>{cat.name}</div>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                        {prods.map(p => {
+                                            const active = selectedPairings.includes(p.id);
+                                            return (
+                                                <button
+                                                    key={`pair-prod-${p.id}`}
+                                                    type="button"
+                                                    onClick={() => togglePairing(p.id)}
+                                                    style={{
+                                                        padding: '6px 12px',
+                                                        borderRadius: '999px',
+                                                        fontSize: '13px',
+                                                        fontWeight: 600,
+                                                        cursor: 'pointer',
+                                                        border: `1px solid ${active ? '#f2ca50' : 'rgba(255,255,255,0.12)'}`,
+                                                        background: active ? 'rgba(242,202,80,0.18)' : 'rgba(255,255,255,0.03)',
+                                                        color: active ? '#f2ca50' : 'var(--text-main)'
+                                                    }}
+                                                >
+                                                    {active ? '✓ ' : ''}{p.name} ({p.price}₺)
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                        <button
+                            type="button"
+                            onClick={() => savePairings(selectedPairings)}
+                            disabled={pairingSaving}
+                            className="saray-btn-primary"
+                            style={{ flex: 1, minWidth: '180px' }}
+                        >
+                            {pairingSaving ? '⏳ Kaydediliyor...' : '💾 Önerileri Kaydet'}
+                        </button>
+                        {selectedPairings.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={() => savePairings([])}
+                                disabled={pairingSaving}
+                                className="saray-btn-secondary"
+                            >
+                                🔄 Otomatik Moda Döndür
+                            </button>
+                        )}
+                    </div>
                 </div>
 
                 <div className="glass-panel no-print" style={{ padding: '24px' }}>

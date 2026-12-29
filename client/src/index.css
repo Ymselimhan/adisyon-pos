@@ -73,6 +73,11 @@
 .anim-fade-in-left{ animation: fadeInLeft 0.4s ease both; }
 .anim-scale-in    { animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .anim-slide-right { animation: slideInRight 0.35s ease both; }
+@keyframes slideSideSmooth {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.anim-slide-side { animation: slideSideSmooth 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 /* Stagger children */
 .anim-stagger > *:nth-child(1)  { animation-delay: 0ms; }
@@ -262,6 +267,7 @@ html, body, #root {
 :root {
   /* Backgrounds */
   --bg-body: #121212;
+  --bg-primary: var(--bg-body);
   /* Deepest Black */
   --bg-surface: #1E1E1E;
   /* Card Background */
@@ -273,6 +279,7 @@ html, body, #root {
 
   /* Text */
   --text-main: #ECECEC;
+  --text-color: var(--text-main);
   /* High Emphasis */
   --text-primary: var(--text-main);
   --text-secondary: #B0B0B0;
@@ -287,6 +294,7 @@ html, body, #root {
 
   /* Brand / Accents */
   --accent-color: #D4AF37;
+  --primary-color: var(--accent-color);
   /* Metallic Gold */
   --accent-hover: #F4C430;
   /* Bright Gold */
@@ -327,6 +335,7 @@ html, body, #root {
 html.light-mode {
   /* Backgrounds */
   --bg-body: #F3F4F6;
+  --bg-primary: var(--bg-body);
   /* Cool Gray 100 */
   --bg-surface: #FFFFFF;
   --bg-card: var(--bg-surface);
@@ -336,6 +345,7 @@ html.light-mode {
 
   /* Text */
   --text-main: #111827;
+  --text-color: var(--text-main);
   /* Gray 900 */
   --text-primary: var(--text-main);
   --text-secondary: #374151;
@@ -352,6 +362,7 @@ html.light-mode {
 
   /* Brand / Accents */
   --accent-color: #D97706;
+  --primary-color: var(--accent-color);
   /* Dark Amber / Bronze */
   --accent-hover: #B45309;
   /* Darker Amber */

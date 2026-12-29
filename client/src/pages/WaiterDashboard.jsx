@@ -10,6 +10,7 @@ import QRCodeModal from '../components/QRCodeModal';
 import ConfirmationModal from '../components/ConfirmationModal';
 import WeighingModal from '../components/WeighingModal';
 import ExtraItemModal from '../components/ExtraItemModal';
+import QuantityKeypadModal from '../components/QuantityKeypadModal';
 import { authFetch } from '../utils/authFetch';
 import { triggerSuccessFeedback } from '../utils/successFeedback';
 import { usePushNotifications } from '../utils/usePushNotifications';
@@ -1425,17 +1426,19 @@ export default function WaiterDashboard() {
                             justifyContent: 'space-between',
                             alignItems: isMobile ? 'stretch' : 'center',
                             flexDirection: isMobile ? 'column' : 'row',
-                            gap: '16px',
-                            marginBottom: '20px'
+                            gap: isMobile ? '10px' : '16px',
+                            marginBottom: isMobile ? '12px' : '20px'
                         }}>
-                            <h2 style={{ margin: 0, fontSize: isMobile ? '20px' : '24px', fontWeight: 700, color: selectedTable.name.toUpperCase().startsWith('PAKET') ? (isDark ? '#4edea3' : '#10b981') : (selectedTable.name.toUpperCase().includes('GEL') ? (isDark ? '#b388ff' : '#7c3aed') : (isDark ? '#f2ca50' : '#3b82f6')), display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <span className="material-symbols-outlined">
-                                    {selectedTable.name.toUpperCase().startsWith('PAKET') ? 'two_wheeler' : (selectedTable.name.toUpperCase().includes('GEL') ? 'shopping_bag' : 'table_restaurant')}
-                                </span>
-                                {selectedTable.name}
-                                {selectedTable.name.toUpperCase().startsWith('PAKET') && <span style={{ background: isDark ? '#4edea3' : '#10b981', color: '#fff', fontSize: isMobile ? '12px' : '14px', padding: '4px 8px', borderRadius: '4px', marginLeft: '10px' }}>📦 PAKET SİPARİŞİ</span>}
-                                {selectedTable.name.toUpperCase().includes('GEL') && <span style={{ background: isDark ? '#b388ff' : '#7c3aed', color: '#fff', fontSize: isMobile ? '12px' : '14px', padding: '4px 8px', borderRadius: '4px', marginLeft: '10px' }}>🛍️ GEL-AL SİPARİŞİ</span>}
-                            </h2>
+                            {!isMobile && (
+                                <h2 style={{ margin: 0, fontSize: isMobile ? '20px' : '24px', fontWeight: 700, color: selectedTable.name.toUpperCase().startsWith('PAKET') ? (isDark ? '#4edea3' : '#10b981') : (selectedTable.name.toUpperCase().includes('GEL') ? (isDark ? '#b388ff' : '#7c3aed') : (isDark ? '#f2ca50' : '#3b82f6')), display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span className="material-symbols-outlined">
+                                        {selectedTable.name.toUpperCase().startsWith('PAKET') ? 'two_wheeler' : (selectedTable.name.toUpperCase().includes('GEL') ? 'shopping_bag' : 'table_restaurant')}
+                                    </span>
+                                    {selectedTable.name}
+                                    {selectedTable.name.toUpperCase().startsWith('PAKET') && <span style={{ background: isDark ? '#4edea3' : '#10b981', color: '#fff', fontSize: isMobile ? '12px' : '14px', padding: '4px 8px', borderRadius: '4px', marginLeft: '10px' }}>📦 PAKET SİPARİŞİ</span>}
+                                    {selectedTable.name.toUpperCase().includes('GEL') && <span style={{ background: isDark ? '#b388ff' : '#7c3aed', color: '#fff', fontSize: isMobile ? '12px' : '14px', padding: '4px 8px', borderRadius: '4px', marginLeft: '10px' }}>🛍️ GEL-AL SİPARİŞİ</span>}
+                                </h2>
+                            )}
                             <div style={{ position: 'relative', width: isMobile ? '100%' : '300px' }}>
                                 <input
                                     type="text"
@@ -1465,16 +1468,20 @@ export default function WaiterDashboard() {
                                         const popB = popularityMap[b.id] || 0;
                                         if (popB !== popA) return popB - popA;
                                         return a.name.localeCompare(b.name, 'tr');
-                                    }).map(prod => (
+                                    }).map(prod => {
+                                    const q = activeOrder?.OrderItems?.reduce((acc, r) => Number(r.Product?.id ?? r.ProductId ?? r.productId) === Number(prod.id) ? acc + (Number(r.quantity) || 0) : acc, 0) || 0;
+                                    return (
                                     <div key={prod.id} onClick={() => { addToOrder(prod); setProductSearch(''); }} className="product-image-card">
-                                        <div className="product-image-card__img-wrapper">
+                                        <div className="product-image-card__img-wrapper" style={{ position: 'relative', border: q > 0 ? '3px solid #f2ca50' : undefined, boxShadow: q > 0 ? '0 0 12px rgba(242,202,80,0.45)' : undefined }}>
                                             {prod.imageUrl ? <img src={prod.imageUrl} alt={prod.name} className="product-image-card__img" loading="lazy" /> : <span style={{ color: '#000', fontSize: '24px', fontWeight: 'bold' }}>{prod.name.charAt(0)}</span>}
+                                            {q > 0 && <span style={{ position: 'absolute', top: '6px', right: '6px', background: '#f2ca50', color: '#111827', fontSize: '12px', fontWeight: 800, padding: '2px 7px', borderRadius: '999px', boxShadow: '0 2px 6px rgba(0,0,0,0.45)', lineHeight: 1.2, zIndex: 2 }}>{`${q}x`}</span>}
                                         </div>
                                         <div className="product-image-card__title">{prod.name}</div>
                                         <div className="product-image-card__price">{prod.price} TL</div>
                                         {enableStockTracking && <div style={{ fontSize: '11px', color: prod.stock <= (prod.low_stock_threshold || 5) ? '#ffb4ab' : 'var(--text-muted)', marginTop: '2px' }}>Stok: {prod.stock || 0}</div>}
                                     </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         ) : (
                             <>
@@ -1528,18 +1535,65 @@ export default function WaiterDashboard() {
                                 }}>
                                     {sortedProducts
                                         .filter(p => !selectedProductCategory || p.CategoryId === selectedProductCategory.id)
-                                        .map(prod => (
+                                        .map(prod => {
+                                        const q = activeOrder?.OrderItems?.reduce((acc, r) => Number(r.Product?.id ?? r.ProductId ?? r.productId) === Number(prod.id) ? acc + (Number(r.quantity) || 0) : acc, 0) || 0;
+                                        return (
                                         <div key={prod.id} onClick={() => { addToOrder(prod); }} className="product-image-card">
-                                            <div className="product-image-card__img-wrapper">
+                                            <div className="product-image-card__img-wrapper" style={{ position: 'relative', border: q > 0 ? '3px solid #f2ca50' : undefined, boxShadow: q > 0 ? '0 0 12px rgba(242,202,80,0.45)' : undefined }}>
                                                 {prod.imageUrl ? <img src={prod.imageUrl} alt={prod.name} className="product-image-card__img" loading="lazy" /> : <span style={{ color: '#000', fontSize: '24px', fontWeight: 'bold' }}>{prod.name.charAt(0)}</span>}
+                                                {q > 0 && <span style={{ position: 'absolute', top: '6px', right: '6px', background: '#f2ca50', color: '#111827', fontSize: '12px', fontWeight: 800, padding: '2px 7px', borderRadius: '999px', boxShadow: '0 2px 6px rgba(0,0,0,0.45)', lineHeight: 1.2, zIndex: 2 }}>{`${q}x`}</span>}
                                             </div>
                                             <div className="product-image-card__title">{prod.name}</div>
                                             <div className="product-image-card__price">{prod.price} TL</div>
                                             {enableStockTracking && <div style={{ fontSize: '11px', color: prod.stock <= (prod.low_stock_threshold || 5) ? '#ffb4ab' : 'var(--text-muted)', marginTop: '2px' }}>Stok: {prod.stock || 0}</div>}
                                         </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </>
+                        )}
+
+                        {isMobile && (
+                            <div style={{
+                                position: 'sticky',
+                                bottom: 0,
+                                zIndex: 10,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '10px',
+                                padding: '10px 12px',
+                                marginTop: '10px',
+                                background: isDark ? 'rgba(15,20,30,0.96)' : 'rgba(255,255,255,0.96)',
+                                borderTop: '1px solid rgba(242,202,80,0.35)',
+                                borderRadius: '12px',
+                                boxShadow: '0 -4px 16px rgba(0,0,0,0.28)'
+                            }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+                                    <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>{orderItemCount} Ürün</span>
+                                    <span style={{ fontSize: '18px', fontWeight: 800, color: isDark ? '#f2ca50' : '#d97706' }}>{totalAmount} TL</span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveMobileTab('receipt')}
+                                        className="saray-btn-secondary"
+                                        style={{ padding: '10px 14px', fontSize: '13px', fontWeight: 700 }}
+                                    >
+                                        {t('receipt') || 'Adisyon'}
+                                    </button>
+                                    {showSaveButton && (
+                                        <button
+                                            type="button"
+                                            onClick={handleSaveOrder}
+                                            className="saray-btn-primary"
+                                            style={{ padding: '10px 16px', fontSize: '13px', fontWeight: 800, background: '#10b981', borderColor: '#10b981', color: '#fff' }}
+                                        >
+                                            {t('saveBtn') || 'Kaydet'}
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
                         )}
                     </div>
 
@@ -1646,11 +1700,11 @@ export default function WaiterDashboard() {
                                                                 <button
                                                                     onClick={(e) => { e.stopPropagation(); decreaseItem(item, false); }}
                                                                     style={{
-                                                                        width: '26px', height: '26px', borderRadius: '6px', flexShrink: 0,
+                                                                        width: isMobile ? '36px' : '26px', height: isMobile ? '36px' : '26px', borderRadius: '8px', flexShrink: 0,
                                                                         background: isDark ? 'rgba(255,180,171,0.1)' : '#ef4444', border: `1px solid ${isDark ? '#ffb4ab' : '#ef4444'}`,
                                                                         color: isDark ? '#ffb4ab' : '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer'
                                                                     }}
-                                                                ><span className="material-symbols-outlined" style={{ fontSize: '16px' }}>remove</span></button>
+                                                                ><span className="material-symbols-outlined" style={{ fontSize: isMobile ? '20px' : '16px' }}>remove</span></button>
                                                             )}
                                                             {!(item.Product && item.Product.name === 'Kısmi Tahsilat') && enableStockTracking && (
                                                                 <button
@@ -1682,11 +1736,11 @@ export default function WaiterDashboard() {
                                                                 <button
                                                                     onClick={(e) => { e.stopPropagation(); addToOrder(item.Product); }}
                                                                     style={{
-                                                                        width: '22px', height: '22px', borderRadius: '6px',
+                                                                        width: isMobile ? '36px' : '22px', height: isMobile ? '36px' : '22px', borderRadius: '8px',
                                                                         background: isDark ? 'rgba(78,222,163,0.1)' : '#10b981', border: `1px solid ${isDark ? '#4edea3' : '#10b981'}`,
                                                                         color: isDark ? '#4edea3' : '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer'
                                                                     }}
-                                                                ><span className="material-symbols-outlined" style={{ fontSize: '14px' }}>add</span></button>
+                                                                ><span className="material-symbols-outlined" style={{ fontSize: isMobile ? '20px' : '14px' }}>add</span></button>
                                                             )}
                                                         </div>
                                                     </td>
@@ -1708,114 +1762,30 @@ export default function WaiterDashboard() {
                         </div>
 
                                 {/* SANAL NUMPAD (Tüm cihazlarda) */}
-                                {selectedOrderItemIndex !== null && activeOrder?.OrderItems?.[selectedOrderItemIndex] && (
-                                    <div
-                                        onClick={(e) => { if (e.target === e.currentTarget) { setShowVirtualKeypad(false); } }}
-                                        style={{
-                                            position: 'fixed', inset: 0, zIndex: 9999,
-                                            background: 'rgba(0,0,0,0.7)',
-                                            backdropFilter: 'blur(8px)',
-                                            display: showVirtualKeypad ? 'flex' : 'none',
-                                            alignItems: 'flex-end',
-                                            justifyContent: 'center',
-                                        }}>
-                                        <div className="glass-panel-elevated" style={{
-                                            borderRadius: '24px 24px 0 0',
-                                            padding: '24px',
-                                            width: '100%',
-                                            maxWidth: '420px',
-                                        }}>
-                                            {/* Başlık */}
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                                                <div style={{ fontWeight: 700, fontSize: '18px', color: 'var(--text-main)' }}>
-                                                    {activeOrder.OrderItems[selectedOrderItemIndex]?.Product?.name}
-                                                </div>
-                                                <button
-                                                    onClick={() => { setShowVirtualKeypad(false); setSelectedOrderItemIndex(null); setKeyBuffer(''); }}
-                                                    style={{ background: 'rgba(147,0,10,0.3)', border: '1px solid rgba(255,180,171,0.3)', color: '#ffb4ab', borderRadius: '8px', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                                                    <span className="material-symbols-outlined">close</span>
-                                                </button>
-                                            </div>
-                                            {/* Buffer göstergesi */}
-                                            <div style={{
-                                                background: 'rgba(32,31,31,0.8)', borderRadius: '12px', padding: '12px 16px',
-                                                textAlign: 'center', fontWeight: 700, fontSize: '24px',
-                                                color: keyBuffer ? (isDark ? '#f2ca50' : '#d97706') : ('var(--text-muted)'),
-                                                border: '1px solid rgba(77,70,53,0.3)', marginBottom: '16px',
-                                                minHeight: '60px', display: 'flex', alignItems: 'center', justifyContent: 'center'
-                                            }}>
-                                                {keyBuffer ? t('addXMore').replace('{qty}', keyBuffer) : t('numpadInstruction')}
-                                            </div>
-                                            {/* + / - satırı */}
-                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-                                                <button
-                                                    onClick={(e) => { e.stopPropagation(); decreaseItem(activeOrder.OrderItems[selectedOrderItemIndex], false); }}
-                                                    style={{
-                                                        height: '56px', borderRadius: '12px', fontSize: '24px', fontWeight: 700,
-                                                        border: '1px solid rgba(255,180,171,0.3)', background: 'rgba(147,0,10,0.2)', color: '#ffb4ab', cursor: 'pointer'
-                                                    }}>−</button>
-                                                <button
-                                                    onClick={(e) => { e.stopPropagation(); addToOrder(activeOrder.OrderItems[selectedOrderItemIndex].Product); }}
-                                                    style={{
-                                                        height: '56px', borderRadius: '12px', fontSize: '24px', fontWeight: 700,
-                                                        border: '1px solid rgba(78,222,163,0.3)', background: 'rgba(78,222,163,0.1)', color: '#4edea3', cursor: 'pointer'
-                                                    }}>+</button>
-                                            </div>
-                                            {/* Numpad ızgara */}
-                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
-                                                {['1','2','3','4','5','6','7','8','9'].map(num => (
-                                                    <button key={num}
-                                                        onClick={(e) => { e.stopPropagation(); setKeyBuffer(prev => { const n = prev + num; return n.length <= 4 ? n : prev; }); }}
-                                                        style={{
-                                                            height: '56px', borderRadius: '12px', fontSize: '20px', fontWeight: 600,
-                                                            border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(42,42,42,0.6)',
-                                                            color: 'var(--text-main)', cursor: 'pointer'
-                                                        }}>{num}</button>
-                                                ))}
-                                                {/* ← (backspace) */}
-                                                <button
-                                                    onClick={(e) => { e.stopPropagation(); setKeyBuffer(prev => prev.slice(0, -1)); }}
-                                                    style={{
-                                                        height: '56px', borderRadius: '12px', fontSize: '20px', fontWeight: 600,
-                                                        border: '1px solid rgba(247,160,15,0.3)', background: 'rgba(247,160,15,0.1)',
-                                                        color: '#ffc37b', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
-                                                    }}><span className="material-symbols-outlined">backspace</span></button>
-                                                {/* 0 */}
-                                                <button
-                                                    onClick={(e) => { e.stopPropagation(); setKeyBuffer(prev => { const n = prev + '0'; return n.length <= 4 ? n : prev; }); }}
-                                                    style={{
-                                                        height: '56px', borderRadius: '12px', fontSize: '20px', fontWeight: 600,
-                                                        border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(42,42,42,0.6)',
-                                                        color: 'var(--text-main)', cursor: 'pointer'
-                                                    }}>0</button>
-                                                {/* ✓ Onayla */}
-                                                <button
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        const buf = keyBuffer;
-                                                        if (buf.length > 0) {
-                                                            const times = Math.max(1, parseInt(buf) || 1);
-                                                            const capturedProduct = activeOrder.OrderItems[selectedOrderItemIndex].Product;
-                                                            const addNext = (remaining) => {
-                                                                if (remaining <= 0) return;
-                                                                if (!selectedTableRef.current) return;
-                                                                addToOrder(capturedProduct);
-                                                                if (remaining > 1) setTimeout(() => addNext(remaining - 1), 60);
-                                                            };
-                                                            addNext(times);
-                                                            setKeyBuffer('');
-                                                        }
-                                                        setShowVirtualKeypad(false);
-                                                        if (!keyBuffer) setSelectedOrderItemIndex(null);
-                                                    }}
-                                                    style={{
-                                                        height: '56px', borderRadius: '12px', fontSize: '24px', fontWeight: 700,
-                                                        border: '1px solid rgba(78,222,163,0.3)', background: 'rgba(78,222,163,0.2)',
-                                                        color: '#4edea3', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
-                                                    }}><span className="material-symbols-outlined">check</span></button>
-                                            </div>
-                                        </div>
-                                    </div>
+                                {showVirtualKeypad && selectedOrderItemIndex !== null && activeOrder?.OrderItems?.[selectedOrderItemIndex] && (
+                                    <QuantityKeypadModal
+                                        item={activeOrder.OrderItems[selectedOrderItemIndex]}
+                                        isDark={isDark}
+                                        keyBuffer={keyBuffer}
+                                        setKeyBuffer={setKeyBuffer}
+                                        onDecrease={() => decreaseItem(activeOrder.OrderItems[selectedOrderItemIndex], false)}
+                                        onIncrease={() => addToOrder(activeOrder.OrderItems[selectedOrderItemIndex].Product)}
+                                        onConfirmAmount={(times) => {
+                                            const capturedProduct = activeOrder.OrderItems[selectedOrderItemIndex].Product;
+                                            const addNext = (remaining) => {
+                                                if (remaining <= 0 || !selectedTableRef.current) return;
+                                                addToOrder(capturedProduct);
+                                                if (remaining > 1) setTimeout(() => addNext(remaining - 1), 60);
+                                            };
+                                            addNext(times);
+                                        }}
+                                        onClose={(hadAmount) => {
+                                            setShowVirtualKeypad(false);
+                                            if (!hadAmount) setSelectedOrderItemIndex(null);
+                                            setKeyBuffer('');
+                                        }}
+                                        t={t}
+                                    />
                                 )}
 
                                 {/* SESSION SUMMARY */}
@@ -1937,7 +1907,7 @@ export default function WaiterDashboard() {
             />
             {showHistoryModal && (
                 <div onClick={() => setShowHistoryModal(false)} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
-                    <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--bg-card)', padding: '2rem', borderRadius: '12px', width: '800px', maxWidth: '90%', maxHeight: '90vh', display: 'flex', flexDirection: 'column', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', border: '1px solid var(--border-color)' }}>
+                    <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--bg-card)', padding: '1.5rem', borderRadius: '14px', width: '800px', maxWidth: '92%', height: '580px', maxHeight: '85vh', display: 'flex', flexDirection: 'column', boxShadow: '0 20px 50px rgba(0,0,0,0.4)', border: '1px solid var(--border-color)' }}>
                         <div className="flex-between mb-lg">
                             <h2 style={{ margin: 0 }}>📜 Bugünkü İşlemler</h2>
                             <button onClick={() => setShowHistoryModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
@@ -1976,41 +1946,64 @@ export default function WaiterDashboard() {
                 </div>
             )}
 
-            {/* MASA TAŞIMA MODAL */}
-            {showMoveModal && (
-                <div onClick={() => setShowMoveModal(false)} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
-                    <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--bg-card)', padding: '2rem', borderRadius: '12px', width: '600px', maxWidth: '90%', maxHeight: '80vh', display: 'flex', flexDirection: 'column', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', border: '1px solid var(--border-color)' }}>
+            {/* MASA TAŞIMA / BİRLEŞTİRME / BÖLME BİRLEŞİK MODAL */}
+            {(showMoveModal || showMergeModal || showSplitModal) && (() => {
+                const activeTableTab = showMoveModal ? 'move' : (showMergeModal ? 'merge' : 'split');
+                const closeAllTableModals = () => { setShowMoveModal(false); setShowMergeModal(false); setShowSplitModal(false); };
+                const switchTableTab = (tab) => {
+                    setShowMoveModal(tab === 'move');
+                    setShowMergeModal(tab === 'merge');
+                    setShowSplitModal(tab === 'split');
+                };
+                const tabTitle = activeTableTab === 'move'
+                    ? 'Hangi Masaya Taşınacak?'
+                    : activeTableTab === 'merge'
+                        ? 'Hangi Masayla Birleşecek?'
+                        : 'Masayı Böl';
+                return (
+                <div onClick={closeAllTableModals} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
+                    <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--bg-card)', padding: '1.5rem', borderRadius: '14px', width: activeTableTab === 'split' ? '800px' : '600px', maxWidth: '92%', height: '580px', maxHeight: '85vh', display: 'flex', flexDirection: 'column', transition: 'width 0.28s cubic-bezier(0.22, 1, 0.36, 1)', boxShadow: '0 20px 50px rgba(0,0,0,0.4)', border: '1px solid var(--border-color)' }}>
                         <div className="flex-between mb-lg">
-                            <h2 style={{ margin: 0 }}>Hangi Masaya Taşınacak?</h2>
-                            <button onClick={() => setShowMoveModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</button>
+                            <h2 style={{ margin: 0 }}>{tabTitle}</h2>
+                            <button onClick={closeAllTableModals} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</button>
                         </div>
 
-                        {/* Masa İşlemleri Sekmeleri */}
-                        <div style={{ display: 'flex', gap: '15px', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '15px' }}>
-                            <button onClick={() => { setShowMoveModal(true); setShowMergeModal(false); setShowSplitModal(false); }} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: 'var(--primary-color)', color: 'white', cursor: 'pointer', fontWeight: 'bold' }}>Taşıma</button>
-                            <button onClick={() => { setShowMoveModal(false); setShowMergeModal(true); setShowSplitModal(false); }} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: 'var(--bg-surface)', color: 'var(--text-color)', cursor: 'pointer', fontWeight: 'bold' }}>Birleştirme</button>
-                            <button onClick={() => { setShowMoveModal(false); setShowMergeModal(false); setShowSplitModal(true); }} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: 'var(--bg-surface)', color: 'var(--text-color)', cursor: 'pointer', fontWeight: 'bold' }}>Bölme</button>
+                        {/* Kayan Hap Sekmeler */}
+                        <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0', marginBottom: '1rem', padding: '4px', borderRadius: '10px', background: isDark ? 'rgba(255,255,255,0.05)' : '#f1f5f9', border: '1px solid var(--border-color)' }}>
+                            <div style={{
+                                position: 'absolute', top: '4px', bottom: '4px', left: '4px',
+                                width: 'calc((100% - 8px) / 3)', borderRadius: '8px', background: '#f2ca50',
+                                transform: `translateX(${activeTableTab === 'move' ? '0%' : activeTableTab === 'merge' ? '100%' : '200%'})`,
+                                transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+                                pointerEvents: 'none'
+                            }} />
+                            <button onClick={() => switchTableTab('move')} style={{ position: 'relative', zIndex: 1, padding: '10px 8px', borderRadius: '8px', border: 'none', background: 'transparent', color: activeTableTab === 'move' ? '#111827' : 'var(--text-main)', cursor: 'pointer', fontWeight: 'bold', textAlign: 'center', transition: 'color 0.2s' }}>Taşıma</button>
+                            <button onClick={() => switchTableTab('merge')} style={{ position: 'relative', zIndex: 1, padding: '10px 8px', borderRadius: '8px', border: 'none', background: 'transparent', color: activeTableTab === 'merge' ? '#111827' : 'var(--text-main)', cursor: 'pointer', fontWeight: 'bold', textAlign: 'center', transition: 'color 0.2s' }}>Birleştirme</button>
+                            <button onClick={() => switchTableTab('split')} style={{ position: 'relative', zIndex: 1, padding: '10px 8px', borderRadius: '8px', border: 'none', background: 'transparent', color: activeTableTab === 'split' ? '#111827' : 'var(--text-main)', cursor: 'pointer', fontWeight: 'bold', textAlign: 'center', transition: 'color 0.2s' }}>Bölme</button>
                         </div>
+
+                        <div key={activeTableTab} className="anim-slide-side" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
+                        {activeTableTab === 'move' && (<>
 
                         {/* Kategori Filtreleri */}
-                        <div style={{ display: 'flex', gap: '15px', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap' }}>
                             {(tableZones && tableZones.length > 0 ? tableZones : ['Salon']).map(zone => {
                                 const activeZone = (tableActionCategory === 'salon' && tableZones && tableZones.length > 0 && !tableZones.map(tz=>tz.toLowerCase()).includes('salon')) 
                                         ? tableZones[0].toLowerCase() : tableActionCategory;
                                 const isSelected = activeZone === zone.toLowerCase();
                                 return (
-                                    <button key={zone} onClick={() => setTableActionCategory(zone.toLowerCase())} style={{ padding: '8px 16px', borderRadius: '20px', border: '1px solid var(--border-color)', background: isSelected ? 'var(--accent-color)' : 'transparent', color: isSelected ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '500' }}>{zone}</button>
+                                    <button key={zone} onClick={() => setTableActionCategory(zone.toLowerCase())} style={{ flex: '1 1 0', minWidth: '80px', padding: '8px 10px', borderRadius: '20px', border: '1px solid var(--border-color)', background: isSelected ? 'var(--accent-color)' : 'transparent', color: isSelected ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '600', textAlign: 'center' }}>{zone}</button>
                                 );
                             })}
                             {allowTakeaway && (
-                                <button onClick={() => setTableActionCategory('paket')} style={{ padding: '8px 16px', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'paket' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'paket' ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '500' }}>Paket</button>
+                                <button onClick={() => setTableActionCategory('paket')} style={{ flex: '1 1 0', minWidth: '80px', padding: '8px 10px', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'paket' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'paket' ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '600', textAlign: 'center' }}>Paket</button>
                             )}
                             {allowGelAl && (
-                                <button onClick={() => setTableActionCategory('gelal')} style={{ padding: '8px 16px', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'gelal' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'gelal' ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '500' }}>Gel Al</button>
+                                <button onClick={() => setTableActionCategory('gelal')} style={{ flex: '1 1 0', minWidth: '80px', padding: '8px 10px', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'gelal' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'gelal' ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '600', textAlign: 'center' }}>Gel Al</button>
                             )}
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(3, 1fr)' : 'repeat(auto-fill, minmax(140px, 1fr))', gap: isMobile ? '8px' : '15px', overflowY: 'auto', flex: 1, paddingBottom: '20px' }}>
+                        <div key={`w-move-${tableActionCategory}`} className="anim-slide-side" style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(3, 1fr)' : 'repeat(auto-fill, minmax(140px, 1fr))', gap: isMobile ? '8px' : '15px', overflowY: 'auto', flex: 1, paddingBottom: '20px' }}>
                             {tables
                                 .filter(t => t.id !== selectedTable?.id)
                                 .filter(t => {
@@ -2049,41 +2042,24 @@ export default function WaiterDashboard() {
                                 );
                             })}
                         </div>
-                    </div>
-                </div>
-            )}
-
-            {/* MASA BİRLEŞTİRME MODAL */}
-            {showMergeModal && (
-                <div onClick={() => setShowMergeModal(false)} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
-                    <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--bg-card)', padding: '2rem', borderRadius: '12px', width: '600px', maxWidth: '90%', maxHeight: '80vh', display: 'flex', flexDirection: 'column', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', border: '1px solid var(--border-color)' }}>
-                        <div className="flex-between mb-lg">
-                            <h2 style={{ margin: 0 }}>Hangi Masayla Birleşecek?</h2>
-                            <button onClick={() => setShowMergeModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</button>
-                        </div>
-
-                        {/* Masa İşlemleri Sekmeleri */}
-                        <div style={{ display: 'flex', gap: '15px', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '15px' }}>
-                            <button onClick={() => { setShowMoveModal(true); setShowMergeModal(false); setShowSplitModal(false); }} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: 'var(--bg-surface)', color: 'var(--text-color)', cursor: 'pointer', fontWeight: 'bold' }}>Taşıma</button>
-                            <button onClick={() => { setShowMoveModal(false); setShowMergeModal(true); setShowSplitModal(false); }} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: 'var(--primary-color)', color: 'white', cursor: 'pointer', fontWeight: 'bold' }}>Birleştirme</button>
-                            <button onClick={() => { setShowMoveModal(false); setShowMergeModal(false); setShowSplitModal(true); }} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: 'var(--bg-surface)', color: 'var(--text-color)', cursor: 'pointer', fontWeight: 'bold' }}>Bölme</button>
-                        </div>
+                        </>)}
+                        {activeTableTab === 'merge' && (<>
 
                         {/* Kategori Filtreleri */}
-                        <div style={{ display: 'flex', gap: '15px', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap' }}>
                             {(tableZones && tableZones.length > 0 ? tableZones : ['Salon']).map(zone => {
                                 const activeZone = (tableActionCategory === 'salon' && tableZones && tableZones.length > 0 && !tableZones.map(tz => tz.toLowerCase()).includes('salon'))
                                     ? tableZones[0].toLowerCase() : tableActionCategory;
                                 const isSelected = activeZone === zone.toLowerCase();
                                 return (
-                                    <button key={zone} onClick={() => setTableActionCategory(zone.toLowerCase())} style={{ padding: '8px 16px', borderRadius: '20px', border: '1px solid var(--border-color)', background: isSelected ? 'var(--accent-color)' : 'transparent', color: isSelected ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '500' }}>{zone}</button>
+                                    <button key={zone} onClick={() => setTableActionCategory(zone.toLowerCase())} style={{ flex: '1 1 0', minWidth: '80px', padding: '8px 10px', borderRadius: '20px', border: '1px solid var(--border-color)', background: isSelected ? 'var(--accent-color)' : 'transparent', color: isSelected ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '600', textAlign: 'center' }}>{zone}</button>
                                 );
                             })}
                             {allowTakeaway && (
-                                <button onClick={() => setTableActionCategory('paket')} style={{ padding: '8px 16px', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'paket' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'paket' ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '500' }}>Paket</button>
+                                <button onClick={() => setTableActionCategory('paket')} style={{ flex: '1 1 0', minWidth: '80px', padding: '8px 10px', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'paket' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'paket' ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '600', textAlign: 'center' }}>Paket</button>
                             )}
                             {allowGelAl && (
-                                <button onClick={() => setTableActionCategory('gelal')} style={{ padding: '8px 16px', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'gelal' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'gelal' ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '500' }}>Gel Al</button>
+                                <button onClick={() => setTableActionCategory('gelal')} style={{ flex: '1 1 0', minWidth: '80px', padding: '8px 10px', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'gelal' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'gelal' ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '600', textAlign: 'center' }}>Gel Al</button>
                             )}
                         </div>
 
@@ -2091,7 +2067,7 @@ export default function WaiterDashboard() {
                             Dikkat: Mevcut masa ({selectedTable?.name}) hedef masaya aktarılacak ve mevcut masa boşaltılacaktır.
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(3, 1fr)' : 'repeat(auto-fill, minmax(140px, 1fr))', gap: isMobile ? '8px' : '15px', overflowY: 'auto', flex: 1, paddingBottom: '20px' }}>
+                        <div key={`w-merge-${tableActionCategory}`} className="anim-slide-side" style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(3, 1fr)' : 'repeat(auto-fill, minmax(140px, 1fr))', gap: isMobile ? '8px' : '15px', overflowY: 'auto', flex: 1, paddingBottom: '20px' }}>
                             {tables
                                 .filter(t => t.id !== selectedTable?.id && (t.status === 'occupied' || t.Orders?.some(order => ['pending', 'ready'].includes(order.status))))
                                 .filter(t => {
@@ -2127,26 +2103,8 @@ export default function WaiterDashboard() {
                         {tables.filter(t => t.id !== selectedTable?.id && (t.status === 'occupied' || t.Orders?.some(order => ['pending', 'ready'].includes(order.status)))).length === 0 && (
                             <p className="text-muted text-center p-lg">Birleştirilecek açık masa yok.</p>
                         )}
-                    </div>
-                </div>
-            )}
-
-            {/* MASA BÖLME MODAL */}
-            {showSplitModal && (
-                <div onClick={() => setShowSplitModal(false)} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
-                    <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--bg-card)', padding: '2rem', borderRadius: '12px', width: '800px', maxWidth: '90%', maxHeight: '90vh', display: 'flex', flexDirection: 'column', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', border: '1px solid var(--border-color)' }}>
-                        <div className="flex-between mb-lg">
-                            <h2 style={{ margin: 0 }}>Masayı Böl</h2>
-                            <button onClick={() => setShowSplitModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</button>
-                        </div>
-
-                        {/* Masa İşlemleri Sekmeleri */}
-                        <div style={{ display: 'flex', gap: '15px', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '15px' }}>
-                            <button onClick={() => { setShowMoveModal(true); setShowMergeModal(false); setShowSplitModal(false); }} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: 'var(--bg-surface)', color: 'var(--text-color)', cursor: 'pointer', fontWeight: 'bold' }}>Taşıma</button>
-                            <button onClick={() => { setShowMoveModal(false); setShowMergeModal(true); setShowSplitModal(false); }} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: 'var(--bg-surface)', color: 'var(--text-color)', cursor: 'pointer', fontWeight: 'bold' }}>Birleştirme</button>
-                            <button onClick={() => { setShowMoveModal(false); setShowMergeModal(false); setShowSplitModal(true); }} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: 'var(--primary-color)', color: 'white', cursor: 'pointer', fontWeight: 'bold' }}>Bölme</button>
-                        </div>
-
+                        </>)}
+                        {activeTableTab === 'split' && (<>
                         <div style={{ display: 'flex', gap: '1rem', flex: 1, overflow: 'hidden', flexDirection: isMobile ? 'column' : 'row' }}>
                             <div style={{ flex: 1, overflowY: 'auto' }}>
                                 <h3 className="mb-md">1. Taşınacaklar</h3>
@@ -2166,20 +2124,20 @@ export default function WaiterDashboard() {
                                 <button onClick={() => handleSplitConfirm(true)} className="app-btn-primary" style={{ padding: '1rem', marginBottom: '1rem', width: '100%', background: 'var(--accent-color)', color: 'white', border: 'none', borderRadius: '8px' }}>Yeni Masaya Ayır</button>
                                 
                                 {/* Kategori Filtreleri */}
-                                <div style={{ display: 'flex', gap: '10px', marginBottom: '1.5rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                                <div style={{ display: 'flex', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap' }}>
                                     {(tableZones && tableZones.length > 0 ? tableZones : ['Salon']).map(zone => {
                                         const activeZone = (tableActionCategory === 'salon' && tableZones && tableZones.length > 0 && !tableZones.map(tz=>tz.toLowerCase()).includes('salon')) 
                                                 ? tableZones[0].toLowerCase() : tableActionCategory;
                                         const isSelected = activeZone === zone.toLowerCase();
                                         return (
-                                            <button key={zone} onClick={() => setTableActionCategory(zone.toLowerCase())} style={{ padding: '6px 16px', fontSize: '1rem', borderRadius: '20px', border: '1px solid var(--border-color)', background: isSelected ? 'var(--accent-color)' : 'transparent', color: isSelected ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '500' }}>{zone}</button>
+                                            <button key={zone} onClick={() => setTableActionCategory(zone.toLowerCase())} style={{ flex: '1 1 0', minWidth: '70px', padding: '7px 10px', fontSize: '0.88rem', borderRadius: '20px', border: '1px solid var(--border-color)', background: isSelected ? 'var(--accent-color)' : 'transparent', color: isSelected ? '#111827' : 'var(--text-color)', cursor: 'pointer', fontWeight: '600', textAlign: 'center' }}>{zone}</button>
                                         );
                                     })}
                                     {allowTakeaway && (
-                                        <button onClick={() => setTableActionCategory('paket')} style={{ padding: '6px 16px', fontSize: '1rem', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'paket' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'paket' ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '500' }}>Paket</button>
+                                        <button onClick={() => setTableActionCategory('paket')} style={{ flex: '1 1 0', minWidth: '70px', padding: '7px 10px', fontSize: '0.88rem', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'paket' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'paket' ? '#111827' : 'var(--text-color)', cursor: 'pointer', fontWeight: '600', textAlign: 'center' }}>Paket</button>
                                     )}
                                     {allowGelAl && (
-                                        <button onClick={() => setTableActionCategory('gelal')} style={{ padding: '6px 16px', fontSize: '1rem', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'gelal' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'gelal' ? 'white' : 'var(--text-color)', cursor: 'pointer', fontWeight: '500' }}>Gel Al</button>
+                                        <button onClick={() => setTableActionCategory('gelal')} style={{ flex: '1 1 0', minWidth: '70px', padding: '7px 10px', fontSize: '0.88rem', borderRadius: '20px', border: '1px solid var(--border-color)', background: tableActionCategory === 'gelal' ? 'var(--accent-color)' : 'transparent', color: tableActionCategory === 'gelal' ? '#111827' : 'var(--text-color)', cursor: 'pointer', fontWeight: '600', textAlign: 'center' }}>Gel Al</button>
                                     )}
                                 </div>
 
@@ -2205,8 +2163,8 @@ export default function WaiterDashboard() {
                                                 style={{
                                                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                                                     padding: '15px 8px', minHeight: '80px',
-                                                    border: splitTargetId === table.id ? '2px solid var(--accent-color)' : undefined,
-                                                    boxShadow: splitTargetId === table.id ? '0 0 10px rgba(156, 39, 176, 0.4)' : undefined,
+                                                    border: splitTargetId === table.id ? '2px solid #f2ca50' : undefined,
+                                                    boxShadow: splitTargetId === table.id ? '0 0 0 3px rgba(242,202,80,0.22)' : undefined,
                                                     cursor: 'pointer', borderRadius: '8px'
                                                 }}>
                                                 <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '4px', textAlign: 'center' }}>
@@ -2223,9 +2181,12 @@ export default function WaiterDashboard() {
                         <div style={{ marginTop: '1rem', textAlign: 'right' }}>
                             <button onClick={() => handleSplitConfirm()} className="app-btn app-btn-primary" style={{ padding: '1rem 2rem' }}>✅ Onayla</button>
                         </div>
+                        </>)}
+                        </div>
                     </div>
                 </div>
-            )}
+                );
+            })()}
 
             {showWeighingModal && (
                 <WeighingModal

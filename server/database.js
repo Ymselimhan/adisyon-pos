@@ -10,7 +10,7 @@ require('dotenv').config();
 const sequelize = new Sequelize(
     process.env.DB_NAME || 'adisyon_veritabani',
     process.env.DB_USER || 'postgres',
-    process.env.DB_PASS || 'adisyon_dev_password',
+    process.env.DB_PASS || 'AdisyonGucluSifre2026',
     {
         host: process.env.DB_HOST || '127.0.0.1',
         port: parseInt(process.env.DB_PORT) || 5432,
@@ -502,6 +502,54 @@ ProductIngredient.belongsTo(Product, { foreignKey: 'ProductId' });
 Ingredient.hasMany(ProductIngredient, { foreignKey: 'IngredientId', onDelete: 'CASCADE' });
 ProductIngredient.belongsTo(Ingredient, { foreignKey: 'IngredientId' });
 
+// 12. QR / Google Menü Ziyaret İstatistikleri
+const MenuVisit = sequelize.define('MenuVisit', {
+    source: {
+        type: DataTypes.STRING(32),
+        allowNull: false,
+        defaultValue: 'google' // 'google' (/menu) | 'qr' (/menu/qr)
+    },
+    tableId: {
+        type: DataTypes.INTEGER,
+        allowNull: true
+    },
+    ipHash: {
+        type: DataTypes.STRING(64),
+        allowNull: false
+    },
+    deviceType: {
+        type: DataTypes.STRING(32),
+        allowNull: false,
+        defaultValue: 'Bilinmiyor'
+    },
+    os: {
+        type: DataTypes.STRING(32),
+        allowNull: false,
+        defaultValue: 'Bilinmiyor'
+    },
+    browser: {
+        type: DataTypes.STRING(32),
+        allowNull: false,
+        defaultValue: 'Bilinmiyor'
+    },
+    country: {
+        type: DataTypes.STRING(64),
+        allowNull: true
+    },
+    city: {
+        type: DataTypes.STRING(64),
+        allowNull: true
+    },
+    referrer: {
+        type: DataTypes.STRING(255),
+        allowNull: true
+    },
+    userAgent: {
+        type: DataTypes.STRING(512),
+        allowNull: true
+    }
+});
+
 
 // VERİTABANI BAŞLATMA VE SENKRONİZASYON
 async function initDB() {
@@ -550,6 +598,12 @@ async function initDB() {
             );
             await sequelize.query(
                 `CREATE INDEX IF NOT EXISTS courier_transactions_user_created_at ON "CourierTransactions" ("UserId", "createdAt");`
+            );
+            await sequelize.query(
+                `CREATE INDEX IF NOT EXISTS menu_visits_created_at ON "MenuVisits" ("createdAt");`
+            );
+            await sequelize.query(
+                `CREATE INDEX IF NOT EXISTS menu_visits_source_created_at ON "MenuVisits" ("source", "createdAt");`
             );
 
             // Mükerrer constraint ve fazla indeksleri otomatik temizle (PostgreSQL)
@@ -700,5 +754,6 @@ module.exports = {
     Setting,
     Ingredient,
     ProductIngredient,
+    MenuVisit,
     initDB
 };
