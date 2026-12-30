@@ -38,6 +38,11 @@ export function SettingsProvider({ children }) {
         showLoginQR: true,
         enableCashierKitchenPanel: false,
         showStatusButtons: true,
+        allowQrOrdering: true,
+        kitchenSoundEnabled: true,
+        kitchenUrgentMinutes: 15,
+        allowExtraItem: true,
+        autoGreenPackageOnServed: true,
         offlineLicenseWarning: false,
         tableZones: ['Salon']
     });
@@ -94,6 +99,11 @@ export function SettingsProvider({ children }) {
                     showLoginQR: data.showLoginQR === undefined ? true : String(data.showLoginQR).toLowerCase() === 'true',
                     enableCashierKitchenPanel: String(data.enableCashierKitchenPanel).toLowerCase() === 'true',
                     showStatusButtons: data.showStatusButtons === undefined ? true : String(data.showStatusButtons).toLowerCase() === 'true',
+                    allowQrOrdering: data.allowQrOrdering === undefined ? true : String(data.allowQrOrdering).toLowerCase() === 'true',
+                    kitchenSoundEnabled: data.kitchenSoundEnabled === undefined ? true : String(data.kitchenSoundEnabled).toLowerCase() === 'true',
+                    kitchenUrgentMinutes: Number(data.kitchenUrgentMinutes) > 0 ? Number(data.kitchenUrgentMinutes) : 15,
+                    allowExtraItem: data.allowExtraItem === undefined ? true : String(data.allowExtraItem).toLowerCase() === 'true',
+                    autoGreenPackageOnServed: data.autoGreenPackageOnServed === undefined ? true : String(data.autoGreenPackageOnServed).toLowerCase() === 'true',
                     offlineLicenseWarning: String(data.offlineLicenseWarning).toLowerCase() === 'true',
                     tableZones: (() => {
                         if (!data.tableZones) return ['Salon'];

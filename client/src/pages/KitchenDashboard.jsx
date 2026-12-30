@@ -21,7 +21,7 @@ export default function KitchenDashboard({ isEmbedded = false }) {
         singleButton: false
     });
     const { t } = useLanguage();
-    const { shopName } = useSettings();
+    const { shopName, kitchenSoundEnabled, kitchenUrgentMinutes } = useSettings();
     const { socket, isConnected } = useSocket();
     const { theme, toggleTheme } = useTheme();
     const isDark = theme === 'dark';
@@ -29,15 +29,15 @@ export default function KitchenDashboard({ isEmbedded = false }) {
     // Ses kontrolü için referans
     const prevOrdersRef = useRef(0);
 
-    // Sipariş sayısı arttığında ses çal
+    // Sipariş sayısı arttığında ses çal (Admin ayarından kapatılabilir)
     useEffect(() => {
         if (orders.length > prevOrdersRef.current) {
-            if (prevOrdersRef.current !== 0 || orders.length > 0) {
+            if ((prevOrdersRef.current !== 0 || orders.length > 0) && kitchenSoundEnabled !== false) {
                 playDing();
             }
         }
         prevOrdersRef.current = orders.length;
-    }, [orders]);
+    }, [orders, kitchenSoundEnabled]);
 
     useEffect(() => {
         fetchOrders();
@@ -240,10 +240,19 @@ export default function KitchenDashboard({ isEmbedded = false }) {
             // Filtrelenen bu kalemlerin hepsi hazırlandı mı?
             const allItemsReady = filteredItems.every(it => it._isItemReady);
 
+            // Bekleyen kalemlerin eklenme/güncellenme zamanını baz al (sonradan eklenen ürünlerde 0 dk'dan başlar)
+            const itemTimestamps = filteredItems
+                .map(it => new Date(it.updatedAt || it.createdAt || order.updatedAt || order.createdAt).getTime())
+                .filter(ts => Number.isFinite(ts));
+            const effectiveTime = itemTimestamps.length > 0
+                ? new Date(Math.min(...itemTimestamps)).toISOString()
+                : (order.updatedAt || order.createdAt);
+
             return {
                 ...order,
                 OrderItems: filteredItems,
-                _allItemsReady: allItemsReady
+                _allItemsReady: allItemsReady,
+                _effectiveTime: effectiveTime
             };
         }).filter(Boolean);
     }, [orders, selectedCategories]);
@@ -397,8 +406,9 @@ export default function KitchenDashboard({ isEmbedded = false }) {
                         gap: isEmbedded ? '12px' : '24px'
                     }}>
                         {filteredOrders.map(order => {
-                            const minutes = getElapsedMinutes(order.createdAt);
-                            const isUrgent = minutes > 15;
+                            const minutes = getElapsedMinutes(order._effectiveTime || order.createdAt);
+                            const urgentThreshold = Number(kitchenUrgentMinutes) > 0 ? Number(kitchenUrgentMinutes) : 15;
+                            const isUrgent = minutes > urgentThreshold;
 
                             return (
                                 <div key={order.id} className={`saray-order-card ${isUrgent ? 'saray-order-urgent' : 'saray-order-normal'}`}>

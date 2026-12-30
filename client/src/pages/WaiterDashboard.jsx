@@ -70,7 +70,7 @@ export default function WaiterDashboard() {
     const touchStartRef = useRef(null);
 
     const { t } = useLanguage();
-    const { shopName, allowTakeaway, allowGelAl, enableStockTracking, showSaveButton, showStatusButtons, tableZones, loading: settingsLoading, showLoginQR, enableExperimental } = useSettings();
+    const { shopName, allowTakeaway, allowGelAl, enableStockTracking, showSaveButton, showStatusButtons, tableZones, loading: settingsLoading, showLoginQR, enableExperimental, allowExtraItem } = useSettings();
     const { socket, isConnected } = useSocket();
     const { theme, toggleTheme } = useTheme();
     const isDark = theme === 'dark';
@@ -810,6 +810,8 @@ export default function WaiterDashboard() {
             .catch(err => showErrorModal(err.message));
     };
 
+    const decreasingPidsRef = useRef(new Set());
+
     const decreaseItem = (item, isWaste = false) => {
         if (!activeOrder) return;
 
@@ -820,6 +822,16 @@ export default function WaiterDashboard() {
         if (productId == null || Number.isNaN(productId)) {
             showErrorModal(t('productIdNotFound'));
             return;
+        }
+
+        const lockKey = `${activeOrder.id}:${productId}`;
+        if (decreasingPidsRef.current.has(lockKey)) return;
+        if ((Number(item?.quantity) || 1) <= 1) {
+            decreasingPidsRef.current.add(lockKey);
+            setActiveOrder(prev => prev ? {
+                ...prev,
+                OrderItems: (prev.OrderItems || []).filter(r => Number(r.Product?.id ?? r.ProductId ?? r.productId) !== productId)
+            } : prev);
         }
 
         fetchApiJson(`/api/orders/${activeOrder.id}/items/decrease`, {
@@ -842,7 +854,17 @@ export default function WaiterDashboard() {
                 });
                 setHasChanges(true);
             })
-            .catch(err => showErrorModal(err.message));
+            .catch(err => {
+                if (String(err?.message || '').toLowerCase().includes('bulunamad')) {
+                    const tbl = selectedTableRef.current;
+                    if (tbl) fetchApiJson(`/api/tables/${tbl.id}/active-order`).then(data => setActiveOrder(data));
+                    return;
+                }
+                showErrorModal(err.message);
+            })
+            .finally(() => {
+                decreasingPidsRef.current.delete(lockKey);
+            });
     };
 
     // --- DEBOUNCE: Not & Adres güncellemesi (350ms) ---
@@ -983,6 +1005,7 @@ export default function WaiterDashboard() {
 
     return (
         <div className="waiter-dashboard safe-area-page" style={{ minHeight: '100vh', background: 'var(--bg-body)', color: 'var(--text-main)', fontFamily: "'Inter', sans-serif" }}>
+{!(isMobile && viewStep === 2 && selectedTable) && (
 <DashboardHeader
     title={`${shopName} - ${t('waiter')}`}
     onLogoClick={() => { if (selectedTable) rollbackUnsavedCartAndExit(1); }}
@@ -1007,7 +1030,7 @@ export default function WaiterDashboard() {
         ) : null
     }
 >
-    {viewStep > 1 && (
+    {viewStep > 1 && !isMobile && (
         <button
             onClick={handleMobileClassicBack}
             className="app-btn app-btn-secondary"
@@ -1050,6 +1073,7 @@ export default function WaiterDashboard() {
         )}
     </div>
 </DashboardHeader>
+)}
 
             {/* ── GARSON ÇAĞRI UYARISI ── */}
             {waiterCallAlert && (
@@ -1407,16 +1431,19 @@ export default function WaiterDashboard() {
                 <div className="waiter-order-layout" style={{
                     display: 'flex',
                     flexDirection: isMobile ? 'column' : 'row',
-                    gap: isMobile ? '16px' : '24px',
-                    padding: isMobile ? '16px' : '24px',
+                    gap: isMobile ? '10px' : '24px',
+                    padding: isMobile ? '6px 8px' : '24px',
                     height: isMobile ? 'auto' : 'calc(100vh - 64px)'
                 }}>
                     {/* MENÜ PANELI */}
                     <div className="glass-panel waiter-menu-panel" style={{
                         flex: 1,
                         flexDirection: 'column',
-                        borderRadius: '16px',
-                        padding: isMobile ? '16px' : '24px',
+                        borderRadius: isMobile ? '0' : '16px',
+                        padding: isMobile ? '6px 2px' : '24px',
+                        border: isMobile ? 'none' : undefined,
+                        background: isMobile ? 'transparent' : undefined,
+                        boxShadow: isMobile ? 'none' : undefined,
                         overflow: 'hidden',
                         order: isMobile ? 2 : 1,
                         display: isMobile && activeMobileTab !== 'menu' ? 'none' : 'flex'
@@ -1461,7 +1488,8 @@ export default function WaiterDashboard() {
                                 overflowY: 'auto',
                                 flex: 1,
                                 alignContent: 'start',
-                                paddingRight: '4px'
+                                paddingRight: '4px',
+                                paddingBottom: isMobile ? '84px' : undefined
                             }}>
                                 {products.filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase())).sort((a, b) => {
                                         const popA = popularityMap[a.id] || 0;
@@ -1513,14 +1541,16 @@ export default function WaiterDashboard() {
                                             {cat.name}
                                         </button>
                                     ))}
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowExtraModal(true)}
-                                        className="saray-btn-primary"
-                                        style={{ whiteSpace: 'nowrap', flexShrink: 0, borderRadius: '9999px', padding: isMobile ? '8px 12px' : '8px 18px', fontSize: isMobile ? '12px' : '14px', lineHeight: 1.1, fontWeight: 800 }}
-                                    >
-                                        + Ekstra
-                                    </button>
+                                    {allowExtraItem !== false && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowExtraModal(true)}
+                                            className="saray-btn-primary"
+                                            style={{ whiteSpace: 'nowrap', flexShrink: 0, borderRadius: '9999px', padding: isMobile ? '8px 12px' : '8px 18px', fontSize: isMobile ? '12px' : '14px', lineHeight: 1.1, fontWeight: 800 }}
+                                        >
+                                            + Ekstra
+                                        </button>
+                                    )}
                                 </div>
 
                                 {/* ÜRÜN GRİDİ */}
@@ -1531,7 +1561,8 @@ export default function WaiterDashboard() {
                                     overflowY: 'auto',
                                     flex: 1,
                                     alignContent: 'start',
-                                    paddingRight: '4px'
+                                    paddingRight: '4px',
+                                    paddingBottom: isMobile ? '84px' : undefined
                                 }}>
                                     {sortedProducts
                                         .filter(p => !selectedProductCategory || p.CategoryId === selectedProductCategory.id)
@@ -1553,21 +1584,23 @@ export default function WaiterDashboard() {
                             </>
                         )}
 
-                        {isMobile && (
+                        {isMobile && activeMobileTab === 'menu' && (
                             <div style={{
-                                position: 'sticky',
-                                bottom: 0,
-                                zIndex: 10,
+                                position: 'fixed',
+                                left: '12px',
+                                right: '12px',
+                                bottom: '12px',
+                                zIndex: 40,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
                                 gap: '10px',
                                 padding: '10px 12px',
-                                marginTop: '10px',
                                 background: isDark ? 'rgba(15,20,30,0.96)' : 'rgba(255,255,255,0.96)',
-                                borderTop: '1px solid rgba(242,202,80,0.35)',
-                                borderRadius: '12px',
-                                boxShadow: '0 -4px 16px rgba(0,0,0,0.28)'
+                                border: '1px solid rgba(242,202,80,0.35)',
+                                borderRadius: '14px',
+                                boxShadow: '0 -4px 18px rgba(0,0,0,0.35)',
+                                backdropFilter: 'blur(10px)'
                             }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
                                     <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>{orderItemCount} Ürün</span>

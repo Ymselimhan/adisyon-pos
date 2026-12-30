@@ -25,7 +25,8 @@ function QRMenu() {
     const [activeCategory, setActiveCategory] = useState(null);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
-    const { shopName, shopLogo } = useSettings();
+    const { shopName, shopLogo, allowQrOrdering } = useSettings();
+    const canQrOrder = Boolean(tableId) && allowQrOrdering !== false;
 
     // Renk tonu: 'none' | 'cold' | 'warm' — varsayılan tonsuz
     const [colorTone, setColorTone] = useState('none');
@@ -347,7 +348,7 @@ function QRMenu() {
                                     </div>
                                     <div className="ls-product-footer">
                                         <span className="ls-price">{prod.price} TL</span>
-                                        {tableId && (
+                                        {canQrOrder && (
                                             inCart > 0 ? (
                                                 <div className="ls-qty-controls" onClick={(e) => e.stopPropagation()}>
                                                     <button className="ls-qty-btn" onClick={() => setQty(prod.id, inCart - 1)}>
@@ -414,7 +415,7 @@ function QRMenu() {
             </nav>
 
             {/* ── FAB (VIEW CART) ───────────────────────────────────────────── */}
-            {tableId && cartCount > 0 && (
+            {canQrOrder && cartCount > 0 && (
                 <button
                     id="view-cart-fab"
                     className={`ls-fab ${tableId ? 'ls-fab-with-nav' : 'ls-fab-no-nav'}`}
@@ -652,7 +653,7 @@ function QRMenu() {
                                     </div>
                                 ) : null}
                                 {/* Sepete Ekle */}
-                                {tableId && (
+                                {canQrOrder && (
                                     <div className="ls-detail-actions">
                                         {inCart > 0 ? (
                                             <div className="ls-detail-qty-row">

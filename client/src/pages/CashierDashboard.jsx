@@ -82,7 +82,7 @@ export default function CashierDashboard() {
     const { socket, isConnected } = useSocket();
     const { theme } = useTheme();
     const isDark = theme === 'dark';
-    const { shopName, allowTakeaway, allowGelAl, enableStockTracking, receiptPosition, mergePaymentButtons, splitButtonLabel, showSaveButton, enableCashierKitchenPanel, showStatusButtons, tableZones, loading: settingsLoading } = settings;
+    const { shopName, allowTakeaway, allowGelAl, enableStockTracking, receiptPosition, mergePaymentButtons, splitButtonLabel, showSaveButton, enableCashierKitchenPanel, showStatusButtons, tableZones, loading: settingsLoading, allowExtraItem, autoGreenPackageOnServed } = settings;
     const isReceiptLeft = (receiptPosition || 'left') === 'left';
     const { supported: pushSupported, subscribe: pushSubscribe } = usePushNotifications();
 
@@ -1855,10 +1855,21 @@ export default function CashierDashboard() {
         }, 200);
     };
 
+    const decreasingPidsRef = useRef(new Set());
+
     const decreaseItem = (item, isWaste = false) => {
         if (!orderDetail) return;
         const pid = resolveProductIdFromOrderLine(item);
         if (pid == null) return;
+        const lockKey = `${orderDetail.id}:${pid}`;
+        if (decreasingPidsRef.current.has(lockKey)) return;
+        if ((Number(item?.quantity) || 1) <= 1) {
+            decreasingPidsRef.current.add(lockKey);
+            setOrderDetail(prev => prev ? {
+                ...prev,
+                OrderItems: (prev.OrderItems || []).filter(r => resolveProductIdFromOrderLine(r) !== pid)
+            } : prev);
+        }
         authFetch(`/api/orders/${orderDetail.id}/items/decrease`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1867,6 +1878,17 @@ export default function CashierDashboard() {
             .then(res => res.json())
             .then((data) => {
                 if (data.error) {
+                    if (String(data.error).toLowerCase().includes('bulunamad')) {
+                        if (selectedTable?.id) {
+                            authFetch(`/api/tables/${selectedTable.id}/active-order`)
+                                .then(r => r.json())
+                                .then(orderData => {
+                                    setOrderDetail(orderData);
+                                    setDiscount(orderData?.discount || 0);
+                                });
+                        }
+                        return;
+                    }
                     showErrorModal(data.error);
                     return;
                 }
@@ -1888,7 +1910,13 @@ export default function CashierDashboard() {
                         fetchProducts();
                     });
             })
-            .catch(err => showErrorModal(err.message));
+            .catch(err => {
+                if (String(err?.message || '').toLowerCase().includes('bulunamad')) return;
+                showErrorModal(err.message);
+            })
+            .finally(() => {
+                decreasingPidsRef.current.delete(lockKey);
+            });
     };
 
     const removeOrderLine = (item) => {
@@ -2088,6 +2116,7 @@ export default function CashierDashboard() {
                     background: rgba(220,38,38,0.06) !important;
                 }
             `}</style>
+            {!(isMobile && viewStep === 2 && selectedTable) && (
             <DashboardHeader 
                 title={`${shopName} - ${t('cashier')}`}
                 onLogoClick={() => { if (selectedTable) rollbackUnsavedCartAndExit(); else setSelectedTable(null); }}
@@ -2183,6 +2212,7 @@ export default function CashierDashboard() {
                     )}
                 </div>
             </DashboardHeader>
+            )}
 
             {isMobile && viewStep === 2 && selectedTable && (
                 <nav className="cashier-order-nav" aria-label="Masa sipariş görünümü">
@@ -2835,17 +2865,19 @@ export default function CashierDashboard() {
                                     <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(auto-fill, minmax(200px, 1fr))', gap: isMobile ? '8px' : '16px' }}>
                                         {tables.filter(t => t.name.toLowerCase().startsWith('paket')).map(table => {
                                             const isReady = table.Orders && table.Orders.some(o => o.status === 'ready');
+                                            const isServed = table.Orders && table.Orders.some(o => o.status === 'served');
                                             const courierOrder = table.Orders && table.Orders.find(o => o.status === 'on_the_way' || Boolean(o.CourierId));
                                             const isCourierDelivering = !!courierOrder;
+                                            const isPackageGreen = isCourierDelivering || (autoGreenPackageOnServed !== false && isServed);
                                             const courierColor = courierOrder?.Courier?.color || '#22c55e';
                                             const courierTextColor = isDark ? courierColor : `color-mix(in srgb, ${courierColor} 68%, #0f172a)`;
                                             const courierName = courierOrder?.Courier?.username || 'Kurye';
                                             const isOccupied = table.status === 'occupied';
                                             const activeOrder = table.Orders && table.Orders[0];
-                                            // Kurye teslimata çıktığında yeşil görünüm
-                                            const cardClass = isCourierDelivering 
-                                                ? 'saray-table-courier' 
-                                                : (isReady ? 'saray-table-reserved' : (isOccupied ? 'saray-table-occupied' : 'saray-table-empty'));
+                                            // Kurye teslimata çıktığında veya mutfaktan pakete çıktı (served) denince yeşil görünüm
+                                            const cardClass = isCourierDelivering
+                                                ? 'saray-table-courier'
+                                                : (isPackageGreen ? 'saray-table-completed' : (isReady ? 'saray-table-reserved' : (isOccupied ? 'saray-table-occupied' : 'saray-table-empty')));
                                             const isSelected = selectedTable?.id === table.id;
                                             
                                             return (
@@ -2880,9 +2912,9 @@ export default function CashierDashboard() {
                                                         }}>YENİ</span>
                                                     )}
                                                 </div>
-                                                <div style={{ fontSize: isMobile ? '10px' : '12px', color: isCourierDelivering ? courierTextColor : (isOccupied ? (isDark ? '#fda4af' : '#be123c') : (isReady ? (isDark ? '#fde68a' : '#b45309') : ('var(--text-muted)'))), fontWeight: 700, display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                                    <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: isCourierDelivering ? courierColor : (isOccupied ? '#f43f5e' : (isReady ? '#f59e0b' : '#94a3b8')), boxShadow: isCourierDelivering ? `0 0 8px ${courierColor}` : undefined }}></span>
-                                                    {isCourierDelivering ? `🛵 ${courierOrder?.Courier?.username ? `${courierName} Pakete Çıktı` : 'Kasiyer Gitti'}` : (isReady ? t('readyStatus', 'Hazır') : (isOccupied ? t('occupiedStatus', 'Dolu') : t('emptyStatus', 'Boş')))}
+                                                <div style={{ fontSize: isMobile ? '10px' : '12px', color: isPackageGreen ? courierTextColor : (isOccupied ? (isDark ? '#fda4af' : '#be123c') : (isReady ? (isDark ? '#fde68a' : '#b45309') : ('var(--text-muted)'))), fontWeight: 700, display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                                    <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: isPackageGreen ? courierColor : (isOccupied ? '#f43f5e' : (isReady ? '#f59e0b' : '#94a3b8')), boxShadow: isPackageGreen ? `0 0 8px ${courierColor}` : undefined }}></span>
+                                                    {isCourierDelivering ? `🛵 ${courierOrder?.Courier?.username ? `${courierName} Pakete Çıktı` : 'Kasiyer Gitti'}` : (isPackageGreen ? '🛵 Pakete Çıktı' : (isReady ? t('readyStatus', 'Hazır') : (isOccupied ? t('occupiedStatus', 'Dolu') : t('emptyStatus', 'Boş'))))}
                                                 </div>
                                                 {isOccupied && !isCourierDelivering && activeOrder?.id && activeOrder.status !== 'completed' && activeOrder.paymentMethod !== 'ikram' && (
                                                     <div
@@ -3192,23 +3224,25 @@ export default function CashierDashboard() {
                                 </div>
                             </div>
                         ) : (
-                        <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', borderRadius: '16px', padding: isMobile ? '16px' : '24px' }}>
+                        <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', borderRadius: isMobile ? '0' : '16px', padding: isMobile ? '6px 2px' : '24px', border: isMobile ? 'none' : undefined, background: isMobile ? 'transparent' : undefined, boxShadow: isMobile ? 'none' : undefined }}>
                             <div style={{
                                 display: 'flex',
                                 justifyContent: 'space-between',
                                 alignItems: isMobile ? 'stretch' : 'center',
                                 flexDirection: isMobile ? 'column' : 'row',
-                                gap: '16px',
-                                marginBottom: '20px'
+                                gap: isMobile ? '8px' : '16px',
+                                marginBottom: isMobile ? '10px' : '20px'
                             }}>
-                                <h2 style={{ margin: 0, fontSize: isMobile ? '20px' : '24px', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, color: selectedTable.name.toUpperCase().startsWith('PAKET') ? (isDark ? '#4edea3' : '#10b981') : (selectedTable.name.toUpperCase().includes('GEL') ? (isDark ? '#b388ff' : '#7c3aed') : (isDark ? '#f2ca50' : '#3b82f6')), display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span className="material-symbols-outlined">
-                                        {selectedTable.name.toUpperCase().startsWith('PAKET') ? 'two_wheeler' : (selectedTable.name.toUpperCase().includes('GEL') ? 'shopping_bag' : 'table_restaurant')}
-                                    </span>
-                                    {selectedTable.name}
-                                    {selectedTable.name.toUpperCase().startsWith('PAKET') && <span style={{ background: isDark ? '#4edea3' : '#10b981', color: '#fff', fontSize: isMobile ? '12px' : '14px', padding: '4px 8px', borderRadius: '4px', marginLeft: '10px' }}>📦 PAKET SİPARİŞİ</span>}
-                                    {selectedTable.name.toUpperCase().includes('GEL') && <span style={{ background: isDark ? '#b388ff' : '#7c3aed', color: '#fff', fontSize: isMobile ? '12px' : '14px', padding: '4px 8px', borderRadius: '4px', marginLeft: '10px' }}>🛍️ GEL-AL SİPARİŞİ</span>}
-                                </h2>
+                                {!isMobile && (
+                                    <h2 style={{ margin: 0, fontSize: '24px', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, color: selectedTable.name.toUpperCase().startsWith('PAKET') ? (isDark ? '#4edea3' : '#10b981') : (selectedTable.name.toUpperCase().includes('GEL') ? (isDark ? '#b388ff' : '#7c3aed') : (isDark ? '#f2ca50' : '#3b82f6')), display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <span className="material-symbols-outlined">
+                                            {selectedTable.name.toUpperCase().startsWith('PAKET') ? 'two_wheeler' : (selectedTable.name.toUpperCase().includes('GEL') ? 'shopping_bag' : 'table_restaurant')}
+                                        </span>
+                                        {selectedTable.name}
+                                        {selectedTable.name.toUpperCase().startsWith('PAKET') && <span style={{ background: isDark ? '#4edea3' : '#10b981', color: '#fff', fontSize: '14px', padding: '4px 8px', borderRadius: '4px', marginLeft: '10px' }}>📦 PAKET SİPARİŞİ</span>}
+                                        {selectedTable.name.toUpperCase().includes('GEL') && <span style={{ background: isDark ? '#b388ff' : '#7c3aed', color: '#fff', fontSize: '14px', padding: '4px 8px', borderRadius: '4px', marginLeft: '10px' }}>🛍️ GEL-AL SİPARİŞİ</span>}
+                                    </h2>
+                                )}
                                 <div style={{ position: 'relative', width: isMobile ? '100%' : 'auto', flex: isMobile ? 'none' : '1 1 180px', maxWidth: isMobile ? '100%' : '300px' }}>
                                     <input
                                         type="text"
@@ -3231,18 +3265,23 @@ export default function CashierDashboard() {
                                     overflowY: 'auto',
                                     flex: 1,
                                     alignContent: 'start',
-                                    paddingRight: '4px'
+                                    paddingRight: '4px',
+                                    paddingBottom: isMobile ? '84px' : undefined
                                 }}>
-                                    {products.filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase())).map(prod => (
+                                    {products.filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase())).map(prod => {
+                                        const q = orderDetail?.OrderItems?.reduce((acc, r) => Number(r.Product?.id ?? r.ProductId ?? r.productId) === Number(prod.id) ? acc + (Number(r.quantity) || 0) : acc, 0) || 0;
+                                        return (
                                         <div key={prod.id} onClick={() => { addToOrder(prod); setProductSearch(''); }} className="product-image-card">
-                                            <div className="product-image-card__img-wrapper">
+                                            <div className="product-image-card__img-wrapper" style={{ position: 'relative', border: q > 0 ? '3px solid #f2ca50' : undefined, boxShadow: q > 0 ? '0 0 12px rgba(242,202,80,0.45)' : undefined }}>
                                                 {prod.imageUrl ? <img src={prod.imageUrl} alt={prod.name} className="product-image-card__img" loading="lazy" /> : <span style={{ color: '#000', fontSize: '24px', fontWeight: 'bold' }}>{prod.name.charAt(0)}</span>}
+                                                {q > 0 && <span style={{ position: 'absolute', top: '6px', right: '6px', background: '#f2ca50', color: '#111827', fontSize: '12px', fontWeight: 800, padding: '2px 7px', borderRadius: '999px', boxShadow: '0 2px 6px rgba(0,0,0,0.45)', lineHeight: 1.2, zIndex: 2 }}>{`${q}x`}</span>}
                                             </div>
                                             <div className="product-image-card__title">{prod.name}</div>
                                             <div className="product-image-card__price">{prod.price} TL</div>
                                             {enableStockTracking && <div style={{ fontSize: '11px', color: prod.stock <= (prod.low_stock_threshold || 5) ? '#ef4444' : 'var(--text-muted)', marginTop: '2px' }}>Stok: {prod.stock || 0}</div>}
                                         </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             ) : (
                                 <>
@@ -3274,14 +3313,16 @@ export default function CashierDashboard() {
                                                 {cat.name}
                                             </button>
                                         ))}
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowExtraModal(true)}
-                                            className="saray-btn-primary"
-                                            style={{ whiteSpace: 'nowrap', flexShrink: 0, borderRadius: '9999px', padding: isMobile ? '8px 12px' : '8px 18px', fontSize: isMobile ? '12px' : '14px', lineHeight: 1.1, fontWeight: 800 }}
-                                        >
-                                            + Ekstra
-                                        </button>
+                                        {allowExtraItem !== false && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowExtraModal(true)}
+                                                className="saray-btn-primary"
+                                                style={{ whiteSpace: 'nowrap', flexShrink: 0, borderRadius: '9999px', padding: isMobile ? '8px 12px' : '8px 18px', fontSize: isMobile ? '12px' : '14px', lineHeight: 1.1, fontWeight: 800 }}
+                                            >
+                                                + Ekstra
+                                            </button>
+                                        )}
                                     </div>
 
                                     {/* ÜRÜN GRİDİ */}
@@ -3292,22 +3333,76 @@ export default function CashierDashboard() {
                                         overflowY: 'auto',
                                         flex: 1,
                                         alignContent: 'start',
-                                        paddingRight: '4px'
+                                        paddingRight: '4px',
+                                        paddingBottom: isMobile ? '84px' : undefined
                                     }}>
                                         {products
                                             .filter(p => !selectedProductCategory || p.CategoryId === selectedProductCategory.id)
-                                            .map(prod => (
+                                            .map(prod => {
+                                            const q = orderDetail?.OrderItems?.reduce((acc, r) => Number(r.Product?.id ?? r.ProductId ?? r.productId) === Number(prod.id) ? acc + (Number(r.quantity) || 0) : acc, 0) || 0;
+                                            return (
                                             <div key={prod.id} onClick={() => { addToOrder(prod); }} className="product-image-card">
-                                                <div className="product-image-card__img-wrapper">
+                                                <div className="product-image-card__img-wrapper" style={{ position: 'relative', border: q > 0 ? '3px solid #f2ca50' : undefined, boxShadow: q > 0 ? '0 0 12px rgba(242,202,80,0.45)' : undefined }}>
                                                     {prod.imageUrl ? <img src={prod.imageUrl} alt={prod.name} className="product-image-card__img" loading="lazy" /> : <span style={{ color: '#000', fontSize: '24px', fontWeight: 'bold' }}>{prod.name.charAt(0)}</span>}
+                                                    {q > 0 && <span style={{ position: 'absolute', top: '6px', right: '6px', background: '#f2ca50', color: '#111827', fontSize: '12px', fontWeight: 800, padding: '2px 7px', borderRadius: '999px', boxShadow: '0 2px 6px rgba(0,0,0,0.45)', lineHeight: 1.2, zIndex: 2 }}>{`${q}x`}</span>}
                                                 </div>
                                                 <div className="product-image-card__title">{prod.name}</div>
                                                 <div className="product-image-card__price">{prod.price} TL</div>
                                                 {enableStockTracking && <div style={{ fontSize: '11px', color: prod.stock <= (prod.low_stock_threshold || 5) ? '#ef4444' : 'var(--text-muted)', marginTop: '2px' }}>Stok: {prod.stock || 0}</div>}
                                             </div>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 </>
+                            )}
+
+                            {isMobile && activeMobileTab === 'menu' && (
+                                <div style={{
+                                    position: 'fixed',
+                                    left: '12px',
+                                    right: '12px',
+                                    bottom: '12px',
+                                    zIndex: 40,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: '10px',
+                                    padding: '10px 12px',
+                                    background: isDark ? 'rgba(15,20,30,0.96)' : 'rgba(255,255,255,0.96)',
+                                    border: '1px solid rgba(242,202,80,0.35)',
+                                    borderRadius: '14px',
+                                    boxShadow: '0 -4px 18px rgba(0,0,0,0.35)',
+                                    backdropFilter: 'blur(10px)'
+                                }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+                                        <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>
+                                            {regularOrderItems.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0)} Ürün
+                                        </span>
+                                        <span style={{ fontSize: '18px', fontWeight: 800, color: isDark ? '#f2ca50' : '#d97706' }}>
+                                            {formatPrice(finalPayableAmount)} TL
+                                        </span>
+                                    </div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setActiveMobileTab('receipt')}
+                                            className="saray-btn-secondary"
+                                            style={{ padding: '10px 14px', fontSize: '13px', fontWeight: 700 }}
+                                        >
+                                            {t('receipt') || 'Adisyon'}
+                                        </button>
+                                        {showSaveButton && (
+                                            <button
+                                                type="button"
+                                                onClick={handleSaveOrder}
+                                                className="saray-btn-primary"
+                                                style={{ padding: '10px 16px', fontSize: '13px', fontWeight: 800, background: '#10b981', borderColor: '#10b981', color: '#fff' }}
+                                            >
+                                                {t('saveBtn') || 'Kaydet'}
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
                             )}
                         </div>
                         )
@@ -3689,19 +3784,19 @@ export default function CashierDashboard() {
                                                                             onClick={(e) => { e.stopPropagation(); decreaseItem(item, false); }}
                                                                             title="Masadan düş"
                                                                             style={{
-                                                                                width: '26px', height: '26px', borderRadius: '6px', flexShrink: 0,
+                                                                                width: isMobile ? '36px' : '26px', height: isMobile ? '36px' : '26px', borderRadius: isMobile ? '8px' : '6px', flexShrink: 0,
                                                                                 border: `1px solid ${isDark ? '#ffb4ab' : '#ef4444'}`, background: isDark ? 'rgba(255,180,171,0.1)' : '#ef4444',
                                                                                 color: isDark ? '#ffb4ab' : '#ffffff', cursor: 'pointer',
                                                                                 display: 'flex', alignItems: 'center', justifyContent: 'center'
                                                                             }}
-                                                                        ><span className="material-symbols-outlined" style={{ fontSize: '16px' }}>remove</span></button>
+                                                                        ><span className="material-symbols-outlined" style={{ fontSize: isMobile ? '20px' : '16px' }}>remove</span></button>
                                                                     )}
                                                                     {!(item.Product && item.Product.name === 'Kısmi Tahsilat') && enableStockTracking && (
                                                                         <button
                                                                             onClick={(e) => { e.stopPropagation(); decreaseItem(item, true); }}
                                                                             title="Stoktan düş (Zaiyat)"
                                                                             style={{
-                                                                                width: '26px', height: '26px', borderRadius: '6px', flexShrink: 0,
+                                                                                width: isMobile ? '36px' : '26px', height: isMobile ? '36px' : '26px', borderRadius: isMobile ? '8px' : '6px', flexShrink: 0,
                                                                                 border: `1px solid ${isDark ? '#ffb4ab' : '#ef4444'}`, background: isDark ? 'rgba(255,180,171,0.2)' : '#dc2626',
                                                                                 color: isDark ? '#ffb4ab' : '#ffffff', cursor: 'pointer',
                                                                                 display: 'flex', alignItems: 'center', justifyContent: 'center'
@@ -3729,7 +3824,7 @@ export default function CashierDashboard() {
                                                                             onClick={(e) => { e.stopPropagation(); addToOrder(item.Product); }}
                                                                             title="Miktarı artır"
                                                                             style={{
-                                                                                width: '22px', height: '22px', borderRadius: '6px',
+                                                                                width: isMobile ? '36px' : '22px', height: isMobile ? '36px' : '22px', borderRadius: isMobile ? '8px' : '6px',
                                                                                 border: `1px solid ${isDark ? '#4edea3' : '#10b981'}`, background: isDark ? 'rgba(78,222,163,0.1)' : '#10b981',
                                                                                 color: isDark ? '#4edea3' : '#ffffff', cursor: 'pointer',
                                                                                 display: 'flex', alignItems: 'center', justifyContent: 'center'

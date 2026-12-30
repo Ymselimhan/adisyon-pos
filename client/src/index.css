@@ -161,6 +161,8 @@ input, select, textarea {
   position: relative;
   display: inline-block;
   width: 48px;
+  min-width: 48px;
+  flex-shrink: 0;
   height: 26px;
   border-radius: 9999px;
   background-color: #4d4635;

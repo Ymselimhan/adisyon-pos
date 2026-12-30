@@ -32,7 +32,7 @@ ChartJS.register(
     ArcElement
 );
 
-const LISANS_SUNUCULAR = (import.meta.env.VITE_LICENSE_SERVERS || "").split(",").map((s) => s.trim()).filter(Boolean);
+const LISANS_SUNUCULAR = ["https://lisans.ymselimhan.com", "https://lisans.ymselimhan.com.tr"];
 const LISANS_SUNUCU = LISANS_SUNUCULAR[0];
 
 const escapeHtml = (val) => String(val ?? '')
@@ -6266,6 +6266,7 @@ function GeneralSettings({ isMobile, isCompact, setConfirmModal, confirmModal, i
         shopType, tableHourlyRate, enableTableFee,
         enableExperimental, allowRevenueReset, roundingRule,
         enableStockTracking, receiptPosition, mergePaymentButtons, splitButtonLabel, showSaveButton, showLoginQR, enableCashierKitchenPanel, showStatusButtons,
+        allowQrOrdering, kitchenSoundEnabled, kitchenUrgentMinutes, allowExtraItem, autoGreenPackageOnServed,
         syncRole, syncServerUrl, syncBranchId, syncSecret, syncAutoEnabled,
         updateBulkSettings, uploadLogo, refreshSettings
     } = useSettings();
@@ -6294,7 +6295,12 @@ function GeneralSettings({ isMobile, isCompact, setConfirmModal, confirmModal, i
         showSaveButton: false,
         showLoginQR: true,
         enableCashierKitchenPanel: false,
-        showStatusButtons: true
+        showStatusButtons: true,
+        allowQrOrdering: true,
+        kitchenSoundEnabled: true,
+        kitchenUrgentMinutes: 15,
+        allowExtraItem: true,
+        autoGreenPackageOnServed: true
     });
 
     // Logo state
@@ -6470,9 +6476,14 @@ function GeneralSettings({ isMobile, isCompact, setConfirmModal, confirmModal, i
             showSaveButton: showSaveButton ?? false,
             showLoginQR: showLoginQR ?? true,
             enableCashierKitchenPanel: enableCashierKitchenPanel ?? false,
-            showStatusButtons: showStatusButtons ?? true
+            showStatusButtons: showStatusButtons ?? true,
+            allowQrOrdering: allowQrOrdering ?? true,
+            kitchenSoundEnabled: kitchenSoundEnabled ?? true,
+            kitchenUrgentMinutes: kitchenUrgentMinutes || 15,
+            allowExtraItem: allowExtraItem ?? true,
+            autoGreenPackageOnServed: autoGreenPackageOnServed ?? true
         });
-    }, [shopName, shopType, allowTakeaway, allowGelAl, receiptFooter, enableTableFee, tableHourlyRate, enableExperimental, allowRevenueReset, roundingRule, syncRole, syncServerUrl, syncBranchId, syncSecret, syncAutoEnabled, enableStockTracking, receiptPosition, mergePaymentButtons, splitButtonLabel, showSaveButton, showLoginQR, enableCashierKitchenPanel, showStatusButtons]);
+    }, [shopName, shopType, allowTakeaway, allowGelAl, receiptFooter, enableTableFee, tableHourlyRate, enableExperimental, allowRevenueReset, roundingRule, syncRole, syncServerUrl, syncBranchId, syncSecret, syncAutoEnabled, enableStockTracking, receiptPosition, mergePaymentButtons, splitButtonLabel, showSaveButton, showLoginQR, enableCashierKitchenPanel, showStatusButtons, allowQrOrdering, kitchenSoundEnabled, kitchenUrgentMinutes, allowExtraItem, autoGreenPackageOnServed]);
 
     // Logo preview logic
     useEffect(() => {
@@ -6698,8 +6709,81 @@ function GeneralSettings({ isMobile, isCompact, setConfirmModal, confirmModal, i
                         </select>
                     </div>
 
+                    {/* Operasyon, Mutfak & QR Ayarları */}
+                    <div className="glass-panel" style={{ padding: '24px', borderTop: '2px solid #4edea3' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                            <span style={{ fontSize: '22px' }}>⚡</span>
+                            <div>
+                                <h3 style={{ margin: 0, fontSize: '18px', color: 'var(--text-main)' }}>Operasyon, Mutfak & QR Ayarları</h3>
+                                <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>QR sipariş, mutfak uyarısı, ekstra ürün ve paket kartı davranışı</p>
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '14px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(77,70,53,0.28)' }}>
+                                <div style={{ minWidth: 0 }}>
+                                    <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-main)', fontWeight: 600 }}>📱 QR Menü Sipariş İzni</p>
+                                    <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>Kapalıyken sadece menü görünür</p>
+                                </div>
+                                <div className={`toggle-track ${formData.allowQrOrdering ? 'active' : ''}`} onClick={() => handleInputChange('allowQrOrdering', !formData.allowQrOrdering)}>
+                                    <div className="toggle-thumb"></div>
+                                </div>
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(77,70,53,0.28)' }}>
+                                <div style={{ minWidth: 0 }}>
+                                    <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-main)', fontWeight: 600 }}>🔔 Mutfak Bildirim Sesi</p>
+                                    <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>Yeni siparişte uyarı sesi çal</p>
+                                </div>
+                                <div className={`toggle-track ${formData.kitchenSoundEnabled ? 'active' : ''}`} onClick={() => handleInputChange('kitchenSoundEnabled', !formData.kitchenSoundEnabled)}>
+                                    <div className="toggle-thumb"></div>
+                                </div>
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(77,70,53,0.28)' }}>
+                                <div style={{ minWidth: 0 }}>
+                                    <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-main)', fontWeight: 600 }}>➕ Özel "+ Ekstra" Girişi</p>
+                                    <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>Kasiyer ve garsonda "+ Ekstra" butonu</p>
+                                </div>
+                                <div className={`toggle-track ${formData.allowExtraItem ? 'active' : ''}`} onClick={() => handleInputChange('allowExtraItem', !formData.allowExtraItem)}>
+                                    <div className="toggle-thumb"></div>
+                                </div>
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(77,70,53,0.28)' }}>
+                                <div style={{ minWidth: 0 }}>
+                                    <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-main)', fontWeight: 600 }}>🛵 Paket Otomatik Yeşil</p>
+                                    <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>Mutfak "Pakete Çıktı" ile yeşil yap</p>
+                                </div>
+                                <div className={`toggle-track ${formData.autoGreenPackageOnServed ? 'active' : ''}`} onClick={() => handleInputChange('autoGreenPackageOnServed', !formData.autoGreenPackageOnServed)}>
+                                    <div className="toggle-thumb"></div>
+                                </div>
+                            </div>
+
+                            <div style={{ gridColumn: isMobile ? 'auto' : '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(77,70,53,0.28)' }}>
+                                <div style={{ minWidth: 0 }}>
+                                    <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-main)', fontWeight: 600 }}>⏱️ Mutfak Acil Dakika Eşiği</p>
+                                    <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>Bekleyen sipariş bu süreyi geçince kırmızı acil uyarı verir</p>
+                                </div>
+                                <select
+                                    value={formData.kitchenUrgentMinutes || 15}
+                                    onChange={(e) => handleInputChange('kitchenUrgentMinutes', Number(e.target.value))}
+                                    className="saray-input"
+                                    style={{ width: '110px', flexShrink: 0 }}
+                                >
+                                    <option value={5}>5 dk</option>
+                                    <option value={10}>10 dk</option>
+                                    <option value={15}>15 dk</option>
+                                    <option value={20}>20 dk</option>
+                                    <option value={25}>25 dk</option>
+                                    <option value={30}>30 dk</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
                     {/* Uygulama Sıfırlama */}
-                    <div className="glass-panel" style={{ padding: '24px', borderTop: '2px solid #e74c3c', marginTop: '24px' }}>
+                    <div className="glass-panel" style={{ padding: '24px', borderTop: '2px solid #e74c3c' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
                             <span style={{ fontSize: '24px' }}>⚠️</span>
                             <h3 style={{ margin: 0, fontSize: '18px', color: 'var(--text-main)' }}>Uygulama Sıfırlama</h3>
@@ -6854,7 +6938,7 @@ function GeneralSettings({ isMobile, isCompact, setConfirmModal, confirmModal, i
                                 </div>
                             </div>
                             
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '16px', borderTop: '1px solid rgba(77,70,53,0.3)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', paddingTop: '16px', borderTop: '1px solid rgba(77,70,53,0.3)' }}>
                                 <div>
                                     <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-main)', fontWeight: 600 }}>🍽️ Ürünler Hazırlandı / Gitti Butonları</p>
                                     <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>Kasiyer ve garson ekranındaki durum güncelleme butonlarını göster/gizle</p>

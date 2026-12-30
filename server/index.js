@@ -173,7 +173,7 @@ const handleCorsOrigin = (origin, callback) => {
     }
 
     // 3. Özel bir ayar yoksa -> Localhost ve Local Network IP'lerine (LAN) izin ver
-    const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2[0-9]|3[0-1])\.\d+\.\d+|.*\.trycloudflare\.com)(:\d+)?$/.test(origin);
+    const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2[0-9]|3[0-1])\.\d+\.\d+|.*\.trycloudflare\.com|(.*\.)?ymselimhan\.com(\.tr)?)(:\d+)?$/.test(origin);
     
     if (isLocal) return callback(null, true);
 
@@ -850,6 +850,11 @@ const getPublicSettings = (settingsMap) => {
         receiptPosition: settingsMap.receiptPosition || 'left',
         enableCashierKitchenPanel: isTrue(settingsMap.enableCashierKitchenPanel),
         showStatusButtons: settingsMap.showStatusButtons === undefined ? true : isTrue(settingsMap.showStatusButtons),
+        allowQrOrdering: settingsMap.allowQrOrdering === undefined ? true : isTrue(settingsMap.allowQrOrdering),
+        kitchenSoundEnabled: settingsMap.kitchenSoundEnabled === undefined ? true : isTrue(settingsMap.kitchenSoundEnabled),
+        kitchenUrgentMinutes: Number(settingsMap.kitchenUrgentMinutes) > 0 ? Number(settingsMap.kitchenUrgentMinutes) : 15,
+        allowExtraItem: settingsMap.allowExtraItem === undefined ? true : isTrue(settingsMap.allowExtraItem),
+        autoGreenPackageOnServed: settingsMap.autoGreenPackageOnServed === undefined ? true : isTrue(settingsMap.autoGreenPackageOnServed),
         offlineLicenseWarning: isTrue(settingsMap.offlineLicenseWarning),
         tableZones: settingsMap.tableZones,
         phoneLandline: settingsMap.phoneLandline || '',
@@ -1884,12 +1889,19 @@ app.post('/api/public/order', qrOrderLimiter, validateTextFields(['note', 'custo
             return res.status(403).json({ error: 'Geçersiz masa QR kodu.' });
         }
 
-        const [stockEnabled, roundingRule] = await Promise.all([
+        const [allowQrOrdering, stockEnabled, roundingRule] = await Promise.all([
+            getSettingValue('allowQrOrdering').then(
+                value => value === undefined ? true : value === 'true'
+            ),
             getSettingValue('enableStockTracking').then(
                 value => value === undefined ? true : value === 'true'
             ),
             getSettingValue('roundingRule').then(value => value || '5.00')
         ]);
+
+        if (!allowQrOrdering) {
+            return res.status(403).json({ error: 'QR menü üzerinden sipariş alımı şu an kapalıdır.' });
+        }
 
         // Aynı masaya gelen QR isteklerini sıraya al. Böylece aktif order
         // bulma/oluşturma ve item güncelleme arasında yarış oluşmaz.
